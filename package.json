@@ -1,11 +1,7 @@
 {
   "name": "did-it-work",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs"
-  },
+  "description": "Did It Work? Honest answers from a shop's daily sales",
   "scripts": {
     "test": "vitest run",
     "dev": "vite",
@@ -30,5 +26,5 @@
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^3.2.7"
   },
-  "private": "true"
+  "private": true
 }
