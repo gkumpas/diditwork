@@ -1,10 +1,20 @@
 import type { ISODate } from '../types';
 
 const DAY_MS = 86400000;
-const MONTHS: Record<string, number> = {
-  jan: 1, ene: 1, feb: 2, mar: 3, apr: 4, abr: 4, may: 5, jun: 6, jul: 7,
-  aug: 8, ago: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12, dic: 12,
-};
+const MONTH_NAMES: string[][] = [
+  ['january', 'enero'], ['february', 'febrero'], ['march', 'marzo'], ['april', 'abril'],
+  ['may', 'mayo'], ['june', 'junio'], ['july', 'julio'], ['august', 'agosto'],
+  ['september', 'septiembre', 'setiembre'], ['october', 'octubre'], ['november', 'noviembre'],
+  ['december', 'diciembre'],
+];
+
+/** Month number for an English or Spanish name or abbreviation (3+ letters, prefix of a full name). */
+function monthNumber(token: string): number | null {
+  const t = token.toLowerCase();
+  if (t.length < 3) return null;
+  const i = MONTH_NAMES.findIndex((names) => names.some((n) => n.startsWith(t)));
+  return i < 0 ? null : i + 1;
+}
 
 function pad(n: number, w = 2): string { return String(n).padStart(w, '0'); }
 
@@ -49,12 +59,12 @@ export function parseDate(raw: string | number): ISODate | null {
   if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})(?:[T\s].*)?$/))) return make(year(m[3]), +m[1], +m[2]);
   // Month D, YYYY
   if ((m = s.match(/^([A-Za-z\u00C0-\u017F]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4}|\d{2})$/))) {
-    const mo = MONTHS[m[1].toLowerCase()];
+    const mo = monthNumber(m[1]);
     return mo ? make(year(m[3]), mo, +m[2]) : null;
   }
   // D Month YYYY
   if ((m = s.match(/^(\d{1,2})\s+(?:de\s+)?([A-Za-z\u00C0-\u017F]+)\.?,?\s+(?:de\s+)?(\d{4}|\d{2})$/))) {
-    const mo = MONTHS[m[2].toLowerCase()];
+    const mo = monthNumber(m[2]);
     return mo ? make(year(m[3]), mo, +m[1]) : null;
   }
   // numeric string that is an Excel serial
