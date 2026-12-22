@@ -28,7 +28,7 @@
 ## Review Focus
 
 1. **Messy register exports:** `"$1,234.50"`, `"(12.00)"` for refunds, a trailing `Total` row, timestamps like `2025-03-08 14:22:01`, a BOM at the start of the file. Expect correct daily totals and the Total row ignored. Test in Task 3.
-2. **Excel dates as serial numbers** (`45359`) and two-digit years (`3/8/25`). Expect `2025-03-08` for both. Test in Task 2 and Task 3.
+2. **Excel dates as serial numbers** (`45359` is `2024-03-08`) and two-digit years (`3/8/25` is `2025-03-08`). Test in Task 2 and Task 3.
 3. **Impossible change input:** start after the data ends, end before start, or ticked weekdays on which the shop never opens. Expect a named refusal, never a crash or NaN on screen. Test in Task 9.
 4. **Big files:** three years of transaction-level rows (about 200k). Expect import under 3 s and analysis under 3 s, with the page responsive because the analysis runs in the worker. Test in Task 3 and Task 9.
 5. **Long gaps** (closed three months for renovation, or a month missing from the export). Expect the gap reported to the owner as a gap, not silently treated as ordinary closed days, and the model still fitted. Test in Task 3 and Task 9.
