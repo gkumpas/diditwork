@@ -33,6 +33,17 @@ describe('ols with Newey-West errors matches statsmodels', () => {
   }
 });
 
+describe('Newey-West with lag 4 (the weekly model) matches statsmodels', () => {
+  for (const d of fixture.datasets_lag4 as Dataset[]) {
+    test(`n=${d.n}, k=${d.k}`, () => {
+      const fit = ols(d.X, d.y);
+      d.params.forEach((p, j) => expectRelClose(fit.beta[j], p, 1e-4));
+      const cov = neweyWestCov(d.X, fit.resid, fit.xtxInv, 4);
+      d.bse.forEach((se, j) => expectRelClose(Math.sqrt(cov[j][j]), se, 1e-4));
+    });
+  }
+});
+
 describe('rank deficiency', () => {
   test('a duplicated column throws RankError naming the second copy', () => {
     const d = datasets[1];
