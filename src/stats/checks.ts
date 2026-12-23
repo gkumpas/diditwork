@@ -10,11 +10,13 @@ export const REFUSAL_REASONS = [
   'changeOutsideData',
   'endBeforeStart',
   'noTreatedDays',
+  'cannotSeparate',
 ] as const;
 export type RefusalReason = (typeof REFUSAL_REASONS)[number];
 export type Refusal = { reason: RefusalReason; have: number; need: number };
 
 export const WARNING_KEYS = ['gap', 'seasonalCaveat', 'seasonalCap', 'bounce', 'overlap', 'outliers'] as const;
+export type WarningKey = (typeof WARNING_KEYS)[number];
 export type Warning =
   | { key: 'seasonalCaveat'; monthsMore: number }
   | { key: 'seasonalCap'; monthsMore: number }
@@ -65,28 +67,13 @@ export function warnings(
   est: Estimate,
   headlineOf?: (e: Estimate) => string,
 ): Warning[] {
-  const out: Warning[] = [];
+  const out: Warning[] = [...gapWarnings(data), ...seasonWarnings(data, change)];
   const end = change.end ?? data.last;
-
-  for (const g of data.gaps) out.push({ key: 'gap', start: g.start, end: g.end });
-
-  const months = monthsCovered(data);
-  if (months < SEASON_MONTHS) {
-    const monthsMore = SEASON_MONTHS - months;
-    out.push({ key: 'seasonalCaveat', monthsMore });
-    if (touchesRetailSeason(change.start, end)) out.push({ key: 'seasonalCap', monthsMore });
-  }
 
   const pctBelow = bouncePctBelow(data, change, end);
   if (pctBelow !== null && pctBelow > BOUNCE_PCT) out.push({ key: 'bounce', pctBelow });
 
-  const length = daysBetween(change.start, end) + 1;
-  for (const ev of change.otherEvents) {
-    const a = ev.start > change.start ? ev.start : change.start;
-    const b = ev.end < end ? ev.end : end;
-    const covered = a <= b ? daysBetween(a, b) + 1 : 0;
-    if (covered > length / 2) out.push({ key: 'overlap', event: ev.label });
-  }
+  out.push(...overlapWarnings(data, change));
 
   const dates = outlierDates(data.days);
   if (dates.length) {
@@ -94,11 +81,56 @@ export function warnings(
     if (headlineOf) {
       const drop = new Set(dates);
       const cleaned = { ...data, days: data.days.filter((r) => !drop.has(r.date)) };
-      changesHeadline = headlineOf(estimateChange(cleaned, change)) !== headlineOf(est);
+      let refit: Estimate | undefined;
+      try {
+        refit = estimateChange(cleaned, change);
+      } catch {
+        refit = undefined; // the change cannot be fitted without them, so they carry the answer
+      }
+      changesHeadline = refit === undefined || headlineOf(refit) !== headlineOf(est);
     }
     out.push({ key: 'outliers', dates, changesHeadline });
   }
 
+  return out;
+}
+
+/**
+ * The warnings that hold for the weekly model too (gap, seasonal, overlap), in
+ * the order of WARNING_KEYS. Bounce and outliers are daily-model checks.
+ */
+export function calendarWarnings(data: DailyData, change: ChangeSpec): Warning[] {
+  return [...gapWarnings(data), ...seasonWarnings(data, change), ...overlapWarnings(data, change)];
+}
+
+/** True when the label must be capped at "Moderately": under 13 months of data and the change meets the retail season. */
+export function seasonallyCapped(data: DailyData, change: ChangeSpec): boolean {
+  return monthsCovered(data) < SEASON_MONTHS && touchesRetailSeason(change.start, change.end ?? data.last);
+}
+
+function gapWarnings(data: DailyData): Warning[] {
+  return data.gaps.map((g) => ({ key: 'gap', start: g.start, end: g.end }));
+}
+
+function seasonWarnings(data: DailyData, change: ChangeSpec): Warning[] {
+  const months = monthsCovered(data);
+  if (months >= SEASON_MONTHS) return [];
+  const monthsMore = SEASON_MONTHS - months;
+  const out: Warning[] = [{ key: 'seasonalCaveat', monthsMore }];
+  if (seasonallyCapped(data, change)) out.push({ key: 'seasonalCap', monthsMore });
+  return out;
+}
+
+function overlapWarnings(data: DailyData, change: ChangeSpec): Warning[] {
+  const end = change.end ?? data.last;
+  const length = daysBetween(change.start, end) + 1;
+  const out: Warning[] = [];
+  for (const ev of change.otherEvents) {
+    const a = ev.start > change.start ? ev.start : change.start;
+    const b = ev.end < end ? ev.end : end;
+    const covered = a <= b ? daysBetween(a, b) + 1 : 0;
+    if (covered > length / 2) out.push({ key: 'overlap', event: ev.label });
+  }
   return out;
 }
 

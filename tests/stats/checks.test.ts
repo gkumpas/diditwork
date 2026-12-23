@@ -200,6 +200,19 @@ describe('warnings', () => {
       // Without headlineOf, it is always false.
       expect(byKey(warnings(data, short, est), 'outliers')[0].changesHeadline).toBe(false);
     });
+
+    test('changesHeadline is true when the change cannot be refitted without the outliers', () => {
+      // Every treated day is a spike, so dropping the outliers leaves the change with no days.
+      const spike = (d: ISODate) => (d >= '2024-03-04' && d <= '2024-03-10' ? 8 : 1);
+      const data = simulate('2024-01-01', '2024-06-30', { scale: spike });
+      const c = spec('2024-03-04', '2024-03-10');
+      const est = estimateChange(data, c);
+      const o = byKey(warnings(data, c, est, () => 'same'), 'outliers');
+      expect(o[0].dates).toEqual(
+        expect.arrayContaining(['2024-03-04', '2024-03-05', '2024-03-06', '2024-03-07', '2024-03-08', '2024-03-09', '2024-03-10']),
+      );
+      expect(o[0].changesHeadline).toBe(true);
+    });
   });
 
   test('each gap becomes a gap warning, first in the list', () => {
