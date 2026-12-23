@@ -7,6 +7,9 @@ import { decompose, type Breakdown } from '../stats/decompose';
 import { RankError, TooFewRowsError } from '../stats/linalg';
 import { headline, label, type HeadlineKey } from './verdict';
 
+export const SUGGESTIONS = ['alternate', 'moreData', 'longer'] as const;
+export type Suggestion = (typeof SUGGESTIONS)[number];
+
 /** An Estimate as it travels in an Answer: fit and design are stripped before it leaves the worker. */
 export type AnswerEstimate = Omit<Estimate, 'fit' | 'design'> & Partial<Pick<Estimate, 'fit' | 'design'>>;
 
@@ -25,7 +28,7 @@ export interface Answer {
   headline?: { key: HeadlineKey; showNumber: boolean };
   breakdown?: Breakdown;
   warnings: Warning[];
-  suggestion: 'alternate' | 'moreData' | 'longer';
+  suggestion: Suggestion;
 }
 
 const WEEKDAYS_IN_WEEK = 7;
@@ -85,7 +88,7 @@ function verdict(
 ): Answer {
   const cap = ws.some((w) => w.key === 'seasonalCap');
   const lab = label(excludesZero(est), placebo?.share ?? null, cap);
-  const suggestion: Answer['suggestion'] = cap
+  const suggestion: Suggestion = cap
     ? 'moreData'
     : lab !== 'fairlySure' && nWeekdays < WEEKDAYS_IN_WEEK
       ? 'alternate'

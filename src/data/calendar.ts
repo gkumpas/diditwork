@@ -16,6 +16,12 @@ function last(y: number, m: number, wd: number): ISODate {
   return addDays(end, -((weekday(end) - wd + 7) % 7));
 }
 
+export const HOLIDAY_KEYS = [
+  'newYear', 'mlk', 'presidents', 'memorial', 'juneteenth', 'july4',
+  'labor', 'columbus', 'veterans', 'thanksgiving', 'christmas',
+  'blackFriday', 'christmasEve', 'valentines', 'mothersDay',
+] as const satisfies readonly HolidayKey[];
+
 /** US holidays on their actual dates (not observed weekdays). */
 export function usHolidays(year: number): Map<ISODate, HolidayKey> {
   const thanksgiving = nth(year, 11, 4, 4);
