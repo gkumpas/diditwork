@@ -9,6 +9,7 @@ import { ChangeForm } from './ChangeForm';
 import { ImportStep } from './ImportStep';
 import { HealthTab } from './HealthTab';
 import { LanguageSwitch } from './LanguageSwitch';
+import { Guide } from './Guide';
 
 const TABS = ['answer', 'health'] as const;
 
@@ -26,6 +27,7 @@ export function App({ run = runAnalysis }: { run?: typeof runAnalysis }) {
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<'answer' | 'health'>('answer');
+  const [guide, setGuide] = useState(false);
   const request = useRef(0);
   const answerRef = useRef<HTMLHeadingElement>(null);
 
@@ -45,6 +47,11 @@ export function App({ run = runAnalysis }: { run?: typeof runAnalysis }) {
     setResult(null);
     setBusy(false);
     if (!d) setTab('answer');
+  };
+
+  const openGuide = (open: boolean) => {
+    setGuide(open);
+    window.scrollTo?.(0, 0);
   };
 
   const onSubmit = (change: ChangeSpec) => {
@@ -67,12 +74,34 @@ export function App({ run = runAnalysis }: { run?: typeof runAnalysis }) {
   return (
     <div class="app">
       <header class="top">
+        <div class="awning" aria-hidden="true" />
         <div class="top-row">
           <h1>{t('app.title')}</h1>
-          <LanguageSwitch />
+          <div class="top-actions">
+            <button
+              type="button"
+              class="btn btn-quiet"
+              aria-pressed={guide}
+              onClick={() => {
+                openGuide(!guide);
+              }}
+            >
+              {t('nav.guide')}
+            </button>
+            <LanguageSwitch />
+          </div>
         </div>
         <p class="tagline">{t('app.tagline')}</p>
       </header>
+      {guide ? (
+        <main>
+          <Guide
+            onClose={() => {
+              openGuide(false);
+            }}
+          />
+        </main>
+      ) : (
       <main>
         {data ? (
           <div class="tabs" role="tablist" aria-label={t('health.tabs')}>
@@ -110,7 +139,14 @@ export function App({ run = runAnalysis }: { run?: typeof runAnalysis }) {
               ) : null}
             </section>
           ) : null}
-          <ImportStep data={data} sample={sample} onData={onData} />
+          <ImportStep
+            data={data}
+            sample={sample}
+            onData={onData}
+            onGuide={() => {
+              openGuide(true);
+            }}
+          />
           {data ? (
             <ChangeForm key={dataVersion} initial={sample ? samplePromo : null} busy={busy} onSubmit={onSubmit} />
           ) : null}
@@ -121,6 +157,7 @@ export function App({ run = runAnalysis }: { run?: typeof runAnalysis }) {
           </div>
         ) : null}
       </main>
+      )}
       <footer class="privacy">
         <p>{t('app.privacy')}</p>
       </footer>

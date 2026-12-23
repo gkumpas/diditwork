@@ -34,7 +34,7 @@ Generated from `src/i18n/en.json` and `src/i18n/es.json` by `node tools/spanish_
 | We found {days} days, {first} to {last}. | Encontramos {days} días, del {first} al {last}. | `data.found` |
 | {n} days with no sales (treated as closed). | {n} días sin ventas (los tomamos como cerrados). | `data.closedDays` |
 | No sales from {start} to {end}. We treat this as a gap, not as ordinary closed days. | No hay ventas del {start} al {end}. Lo tomamos como una pausa larga, no como días normales de cierre. | `data.gap` |
-| {n} days had negative totals (refunds). We kept them as they are. | {n} días tuvieron totales negativos (reembolsos). Los dejamos tal cual. | `data.negativeDays` |
+| {n} days had a total below zero after refunds ({dates}). We left them out of the analysis. | {n} días tuvieron un total menor que cero después de los reembolsos ({dates}). Los dejamos fuera del análisis. | `data.negativeDays` |
 | Your daily sales | Sus ventas diarias | `data.chartTitle` |
 | We could not read that file. Please check that it is a CSV or Excel file with a date column and a sales column. | No pudimos leer ese archivo. Revise que sea un archivo CSV o Excel con una columna de fechas y una de ventas. | `data.readError` |
 | We could not find dates in that column. Dates should look like 3/8/2025. | No encontramos fechas en esa columna. Las fechas deben verse como 3/8/2025. | `data.noDates` |
@@ -75,8 +75,8 @@ Generated from `src/i18n/en.json` and `src/i18n/es.json` by `node tools/spanish_
 | Without the unusual days we flagged: {pct}. | Sin los días fuera de lo común que marcamos: {pct}. | `answer.withoutOutliers` |
 | Probably a little. About {pct}. | Probablemente un poco. Cerca de {pct}. | `headline.probablyUp` |
 | Yes. About {pct}. | Sí. Cerca de {pct}. | `headline.yesUp` |
-| No. It lowered sales about {pct}. | No. Redujo las ventas cerca de {pct}. | `headline.noDown` |
-| Probably lowered sales a little. About {pct}. | Probablemente redujo un poco las ventas. Cerca de {pct}. | `headline.probablyDown` |
+| No. It lowered sales by about {pct}. | No. Redujo las ventas en cerca de {pct}. | `headline.noDown` |
+| Probably lowered sales a little, by about {pct}. | Probablemente redujo un poco las ventas, en cerca de {pct}. | `headline.probablyDown` |
 | Little or no effect. Likely between {lo} and {hi}. | Poco o ningún efecto. Probablemente entre {lo} y {hi}. | `headline.littleOrNone` |
 | This data can't tell whether it worked. Anywhere from {lo} to {hi}. | Estos datos no permiten saber si funcionó. Cualquier cosa entre {lo} y {hi}. | `headline.cantTell` |
 | (likely between {lo} and {hi}) | (probablemente entre {lo} y {hi}) | `headline.range` |
@@ -186,3 +186,57 @@ Generated from `src/i18n/en.json` and `src/i18n/es.json` by `node tools/spanish_
 | Your cash covers about 1 week of fixed costs. This ignores sales. | Su efectivo cubre cerca de 1 semana de gastos fijos. Esto no toma en cuenta las ventas. | `health.cushionFixedOnlyOne` |
 | Your cash covers less than a week of fixed costs. This ignores sales. | Su efectivo cubre menos de una semana de gastos fijos. Esto no toma en cuenta las ventas. | `health.cushionFixedOnlyLess` |
 | We did not find a clear slow season, so this uses your typical recent week of sales, {sales}. | No encontramos una temporada baja clara, así que esto usa su semana reciente típica de ventas, {sales}. | `health.cushionNoSlow` |
+| and {n} more | y {n} más | `data.moreDates` |
+| The chance check is not run for changes to which days you are open. | La comprobación de casualidad no se hace para cambios en los días que usted abre. | `chance.weekly` |
+| Weeks used | Semanas usadas | `math.weeks` |
+| How to use it | Cómo se usa | `nav.guide` |
+| New here? Read the step-by-step guide, or download a practice file to try. | ¿Es nuevo? Lea la guía paso a paso, o descargue un archivo de práctica para probar. | `data.newHere` |
+| How to use Did It Work? | Cómo usar ¿Funcionó? | `guide.title` |
+| It takes about five minutes. You need a file of your daily sales, or one of our practice files further down this page. | Toma unos cinco minutos. Necesita un archivo con sus ventas diarias, o uno de nuestros archivos de práctica, más abajo en esta página. | `guide.intro` |
+| Step by step | Paso a paso | `guide.stepsTitle` |
+| Get your sales file | Consiga su archivo de ventas | `guide.step1.title` |
+| Most point-of-sale systems, such as Square, Shopify, Clover and Toast, can export your sales as a CSV or Excel file. Look for Reports or Export, and choose the longest date range you can. A spreadsheet you keep yourself works too, as long as it has one column of dates and one column of sales. | La mayoría de los sistemas de punto de venta, como Square, Shopify, Clover y Toast, pueden exportar sus ventas como archivo CSV o Excel. Busque Informes o Exportar, y elija el periodo más largo que pueda. También sirve una hoja de cálculo que usted lleve, siempre que tenga una columna de fechas y una columna de ventas. | `guide.step1.body` |
+| A year or more of sales gives the clearest answers, because it lets us tell your change apart from the time of year. | Un año o más de ventas da las respuestas más claras, porque nos deja separar su cambio de la época del año. | `guide.step1.tip` |
+| Load it | Cárguelo | `guide.step2.title` |
+| Drop the file on the box, or press "Choose a file". We find the date and sales columns on our own. If we picked the wrong ones, change them in the two menus. Then look at the chart: it should look like your shop's year. | Suelte el archivo en el recuadro, o pulse "Elegir un archivo". Encontramos solos las columnas de fecha y de ventas. Si elegimos mal, cámbielas en los dos menús. Luego mire la gráfica: debe parecerse al año de su negocio. | `guide.step2.body` |
+| Describe the change | Describa el cambio | `guide.step3.title` |
+| Write a few words about what you changed, the day it started, and the day it ended, or tick "Still going". Tick the days of the week it applied to. If something else unusual happened in that time, like road works or a festival, add it as another event so it is not credited to your change. | Escriba unas palabras sobre lo que cambió, el día en que empezó y el día en que terminó, o marque "Sigue en marcha". Marque los días de la semana en que se aplicó. Si pasó algo más fuera de lo normal en ese tiempo, como obras en la calle o una feria, agréguelo como otro evento para que no se le atribuya a su cambio. | `guide.step3.body` |
+| Read the answer | Lea la respuesta | `guide.step4.title` |
+| The short answer comes first, with how sure we are: Fairly sure, Moderately sure, or Can't tell. When we can't tell, we leave the number out, because any single number would look more certain than it is. | Primero viene la respuesta corta, con qué tan seguros estamos: Bastante seguro, Medianamente seguro o No se puede saber. Cuando no se puede saber, no mostramos el número, porque cualquier número parecería más seguro de lo que es. | `guide.step4.body` |
+| Below it you see what the raw before-and-after numbers say, and why they mislead: weekdays, the season and your own growth all move sales, and we take those out. | Debajo verá lo que dicen los números sin ajustar de antes y después, y por qué engañan: los días de la semana, la temporada y su propio crecimiento mueven las ventas, y nosotros los descontamos. | `guide.step4.tip` |
+| Check your business health | Revise la salud de su negocio | `guide.step5.title` |
+| Open the "Business health" tab to see your typical week, whether you are growing compared with a year earlier, your slow season, and how long your cash would last through it. Numbers you type there are not saved. | Abra la pestaña "Salud del negocio" para ver su semana típica, si está creciendo comparado con un año antes, su temporada baja y cuánto le duraría su efectivo durante ella. Los números que escriba ahí no se guardan. | `guide.step5.body` |
+| Practice with made-up shops | Practique con negocios inventados | `guide.practiceTitle` |
+| Each file is a pretend shop with a change hidden inside. We know the true effect, so you can check the answer you get. Download a file, go back to the app, and load it like your own. | Cada archivo es un negocio inventado con un cambio escondido. Sabemos el efecto real, así que puede comprobar la respuesta que obtiene. Descargue un archivo, vuelva a la aplicación y cárguelo como si fuera el suyo. | `guide.practiceIntro` |
+| CSV file | Archivo CSV | `guide.kindCsv` |
+| Excel file | Archivo Excel | `guide.kindExcel` |
+| Download {file} | Descargar {file} | `guide.download` |
+| What to enter | Qué escribir | `guide.enter` |
+| What you should see | Qué debería ver | `guide.expect` |
+| What did you change: {what} | Qué cambió: {what} | `guide.what` |
+| Started on: {date} | Empezó el: {date} | `guide.started` |
+| Ended on: {date} | Terminó el: {date} | `guide.ended` |
+| Tick "Still going" | Marque "Sigue en marcha" | `guide.stillGoing` |
+| Days: {days} | Días: {days} | `guide.days` |
+| all of them | todos | `guide.allDays` |
+| Another event: {event}, {start} to {end} | Otro evento: {event}, del {start} al {end} | `guide.alsoAdd` |
+| The true effect we hid in the file: {pct}. | El efecto real que escondimos en el archivo: {pct}. | `guide.truth` |
+| Practice files and your own files are read inside your browser. Nothing is uploaded. | Los archivos de práctica y los suyos se leen dentro de su navegador. No se sube nada. | `guide.privacy` |
+| Go to the app | Ir a la aplicación | `guide.start` |
+| Taquería El Sol | Taquería El Sol | `guide.practice.taqueria.name` |
+| Two years of daily sales, exported from a taco shop's register. In June 2025 it started a happy hour on Tuesdays, Wednesdays and Thursdays. | Dos años de ventas diarias, exportadas de la caja de una taquería. En junio de 2025 empezó una hora feliz los martes, miércoles y jueves. | `guide.practice.taqueria.story` |
+| Happy hour | Hora feliz | `guide.practice.taqueria.what` |
+| Yes, about +13%, and fairly sure. The raw numbers say only about +8%, because happy hour runs on slower weekdays. | Sí, alrededor de +13 %, y bastante seguros. Los números sin ajustar dicen solo +8 %, porque la hora feliz cae en días más flojos de la semana. | `guide.practice.taqueria.expect` |
+| Bloom Street Flowers | Bloom Street Flowers | `guide.practice.flowers.name` |
+| An item-by-item export: one row for every bouquet, stem and card sold. On April 1, 2025 the shop raised its prices 8%, and customers bought a little less. | Una exportación artículo por artículo: una fila por cada ramo, flor y tarjeta vendidos. El 1 de abril de 2025 la florería subió sus precios 8 %, y los clientes compraron un poco menos. | `guide.practice.flowers.story` |
+| Raised prices 8% | Subimos precios 8 % | `guide.practice.flowers.what` |
+| Little or no effect. The raw numbers say about +6%, but that is spring and the shop's growth, not the new prices. | Poco o ningún efecto. Los números sin ajustar dicen alrededor de +6 %, pero eso es la primavera y el crecimiento del negocio, no los precios nuevos. | `guide.practice.flowers.expect` |
+| Panadería La Espiga | Panadería La Espiga | `guide.practice.panaderia.name` |
+| A spreadsheet the owner keeps by hand, in Spanish. From September 8 to October 19, 2025, road works blocked the street. A neighborhood fair on September 12 to 14 brought extra customers. | Una hoja de cálculo que la dueña lleva a mano, en español. Del 8 de septiembre al 19 de octubre de 2025 hubo obras que cerraron la calle. Una feria del barrio del 12 al 14 de septiembre trajo clientes de más. | `guide.practice.panaderia.story` |
+| Road works | Obras en la calle | `guide.practice.panaderia.what` |
+| Neighborhood fair | Feria del barrio | `guide.practice.panaderia.event` |
+| No: sales fell by about 16%, and fairly sure. | No: las ventas bajaron alrededor de 16 %, y bastante seguros. | `guide.practice.panaderia.expect` |
+| Rolling Bites food truck | Camión de comida Rolling Bites | `guide.practice.foodtruck.name` |
+| Only five months of sales, June to October 2025. A new menu started on September 15. | Solo cinco meses de ventas, de junio a octubre de 2025. Un menú nuevo empezó el 15 de septiembre. | `guide.practice.foodtruck.story` |
+| New menu | Menú nuevo | `guide.practice.foodtruck.what` |
+| Can't tell, with no number. With this little data, and sales that swing a lot from day to day, an honest answer is "we don't know yet". The answer also says what would make it clearer. | No se puede saber, y sin número. Con tan pocos datos, y ventas que cambian mucho de un día a otro, la respuesta honesta es "todavía no sabemos". La respuesta también dice qué lo aclararía. | `guide.practice.foodtruck.expect` |

@@ -20,8 +20,8 @@ export default defineConfig({
         start_url: './',
         display: 'standalone',
         // Colors match --accent and --page in src/ui/styles.css.
-        theme_color: '#1a5fb4',
-        background_color: '#f6f4ef',
+        theme_color: '#0e6b5c',
+        background_color: '#f3f6f8',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
     }),

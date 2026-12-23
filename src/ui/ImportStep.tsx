@@ -12,6 +12,7 @@ interface Props {
   data: DailyData | null;
   sample: boolean;
   onData(data: DailyData | null, sample: boolean): void;
+  onGuide?(): void;
 }
 
 type Cols = { date: number; sales: number };
@@ -22,7 +23,7 @@ function isExcel(name: string): boolean {
 }
 
 /** Step 1: a drop zone and file input, or the sample bakery; column choices; a plain summary and a chart. */
-export function ImportStep({ data, sample, onData }: Props) {
+export function ImportStep({ data, sample, onData, onGuide }: Props) {
   const t = useT();
   const [table, setTable] = useState<RawTable | null>(null);
   const [cols, setCols] = useState<Cols | null>(null);
@@ -121,6 +122,19 @@ export function ImportStep({ data, sample, onData }: Props) {
       <button type="button" class="btn btn-link" onClick={loadSample}>
         {t('btn.trySample')}
       </button>
+      {onGuide && !data ? (
+        <p class="new-here">
+          <button
+            type="button"
+            class="btn btn-link"
+            onClick={() => {
+              onGuide();
+            }}
+          >
+            {t('data.newHere')}
+          </button>
+        </p>
+      ) : null}
 
       {error && (
         <p class="error" role="alert">
