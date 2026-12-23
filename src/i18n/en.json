@@ -364,7 +364,7 @@
   "plan.alternate": "Mon, Wed and Fri only",
   "plan.weeks": "about {n} weeks",
   "plan.longer": "more than 12 weeks",
-  "plan.read": "Running a change on some days and not others lets us compare them side by side, which often gets to an answer sooner. A change that builds slowly may take longer than this.",
+  "plan.read": "Running the change every day puts it on more days, so a boost of the same size usually shows sooner. Running it only on some days takes longer, but days with and without the change sit side by side, which helps when you cannot run it every day. A change that builds slowly may take longer than this.",
   "plan.tooShort": "We need about five months of your sales to work this out.",
   "plan.failed": "We could not work this out for this file.",
   "payoff.title": "Did it pay?",

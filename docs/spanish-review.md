@@ -371,7 +371,7 @@ Generated from `src/i18n/en.json`, `src/i18n/es.json` and `docs/spanish-reviewed
 | new | Mon, Wed and Fri only | Solo lunes, miércoles y viernes | `plan.alternate` |
 | new | about {n} weeks | unas {n} semanas | `plan.weeks` |
 | new | more than 12 weeks | más de 12 semanas | `plan.longer` |
-| new | Running a change on some days and not others lets us compare them side by side, which often gets to an answer sooner. A change that builds slowly may take longer than this. | Hacer un cambio solo algunos días permite comparar lado a lado los días con y sin el cambio, y muchas veces se llega antes a una respuesta. Un cambio que crece poco a poco puede tardar más. | `plan.read` |
+| new | Running the change every day puts it on more days, so a boost of the same size usually shows sooner. Running it only on some days takes longer, but days with and without the change sit side by side, which helps when you cannot run it every day. A change that builds slowly may take longer than this. | Hacer el cambio todos los días lo pone en más días, así que un aumento del mismo tamaño suele notarse antes. Hacerlo solo algunos días tarda más, pero los días con y sin el cambio quedan lado a lado, lo que ayuda cuando no puede hacerlo todos los días. Un cambio que crece poco a poco puede tardar más. | `plan.read` |
 | new | We need about five months of your sales to work this out. | Necesitamos unos cinco meses de sus ventas para calcularlo. | `plan.tooShort` |
 | new | We could not work this out for this file. | No pudimos calcularlo para este archivo. | `plan.failed` |
 | new | Did it pay? | ¿Valió la pena? | `payoff.title` |

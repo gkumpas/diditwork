@@ -18,6 +18,12 @@ const MAX_WINDOWS = 12;
 const MIN_WINDOWS = 6;
 /** Days of history a pretend test needs before it, like a real one. */
 const MIN_BEFORE = 56;
+/**
+ * With a year or more of sales, a pretend test starts at least a year in: a real test runs after the
+ * file ends, in months already seen once. In a month seen for the first time, the season term would
+ * soak up the boost, and the plan would ask for longer runs than a real test needs.
+ */
+const SEEN_YEAR = 365;
 /** Pretend tests start within the last year of the file, so each has nearly the history a real test will have. */
 const LOOKBACK = 364;
 /** "Would catch it" this share of the time or more. */
@@ -52,7 +58,8 @@ function pretend(data: DailyData, start: string, end: string, days: boolean[], b
 export function planTest(data: DailyData): PlanResult {
   const longest = PLAN_WEEKS[PLAN_WEEKS.length - 1] * 7;
   const latest = addDays(data.last, -(longest - 1));
-  const earliestByHistory = addDays(data.first, MIN_BEFORE);
+  const yearIn = daysBetween(data.first, data.last) >= SEEN_YEAR + longest;
+  const earliestByHistory = addDays(data.first, yearIn ? SEEN_YEAR : MIN_BEFORE);
   const earliest = daysBetween(earliestByHistory, addDays(latest, -LOOKBACK)) > 0 ? addDays(latest, -LOOKBACK) : earliestByHistory;
   const span = daysBetween(earliest, latest);
   if (span < 0) return { tooShort: true };

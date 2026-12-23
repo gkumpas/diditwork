@@ -365,7 +365,7 @@
   "plan.alternate": "Solo lunes, miércoles y viernes",
   "plan.weeks": "unas {n} semanas",
   "plan.longer": "más de 12 semanas",
-  "plan.read": "Hacer un cambio solo algunos días permite comparar lado a lado los días con y sin el cambio, y muchas veces se llega antes a una respuesta. Un cambio que crece poco a poco puede tardar más.",
+  "plan.read": "Hacer el cambio todos los días lo pone en más días, así que un aumento del mismo tamaño suele notarse antes. Hacerlo solo algunos días tarda más, pero los días con y sin el cambio quedan lado a lado, lo que ayuda cuando no puede hacerlo todos los días. Un cambio que crece poco a poco puede tardar más.",
   "plan.tooShort": "Necesitamos unos cinco meses de sus ventas para calcularlo.",
   "plan.failed": "No pudimos calcularlo para este archivo.",
   "payoff.title": "¿Valió la pena?",
