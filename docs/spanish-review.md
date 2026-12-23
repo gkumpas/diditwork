@@ -1,6 +1,6 @@
 # Spanish review sheet
 
-Status: reviewed by a fluent speaker, 2026-12-23. 52 lines were added and 4 reworded since then; they are marked new or changed below and need a fresh check before they ship.
+Status: reviewed by a fluent speaker, 2026-12-23. 87 lines were added and 4 reworded since then; they are marked new or changed below and need a fresh check before they ship.
 
 Generated from `src/i18n/en.json`, `src/i18n/es.json` and `docs/spanish-reviewed.json` by `node tools/spanish_review.mjs`. Do not edit by hand.
 
@@ -352,3 +352,38 @@ Generated from `src/i18n/en.json`, `src/i18n/es.json` and `docs/spanish-reviewed
 | new | Open this example | Abrir este ejemplo | `hero.try` |
 | new | A plain before-and-after says {pct} | Un simple antes y después dice {pct} | `answer.compareRaw` |
 | new | After weekdays, season and growth: {pct} | Quitando días de la semana, época del año y crecimiento: {pct} | `answer.compareOurs` |
+| new | Was this useful? | ¿Le sirvió? | `feedback.title` |
+| new | Yes | Sí | `feedback.yes` |
+| new | No | No | `feedback.no` |
+| new | Confusing | No se entiende | `feedback.confusing` |
+| new | Anything to add? (optional) | ¿Algo que agregar? (opcional) | `feedback.comment` |
+| new | This sends only your choice, your comment and which kind of answer you got. Never your sales. Please leave sales numbers out of the comment. | Esto envía solo su elección, su comentario y qué tipo de respuesta recibió. Nunca sus ventas. Por favor no ponga cifras de ventas en el comentario. | `feedback.privacy` |
+| new | Send | Enviar | `feedback.send` |
+| new | Thank you. Every reply is read. | Gracias. Leemos cada respuesta. | `feedback.sent` |
+| new | We could not send that. Check your connection and try again. | No pudimos enviarlo. Revise su conexión e intente de nuevo. | `feedback.failed` |
+| new | Print or save as PDF | Imprimir o guardar como PDF | `btn.print` |
+| new | Planning a change? See how long to run it | ¿Piensa hacer un cambio? Vea cuánto tiempo mantenerlo | `plan.title` |
+| new | We use your own sales. We pretend some recent weeks got a boost, run the same check the answer uses, and see how soon it would have caught the boost 8 times out of 10. | Usamos sus propias ventas. Hacemos como si algunas semanas recientes hubieran tenido un aumento, aplicamos la misma revisión que usa la respuesta y vemos qué tan pronto lo habría detectado 8 de cada 10 veces. | `plan.intro` |
+| new | Work it out | Calcularlo | `plan.go` |
+| new | Working it out... | Calculando... | `plan.working` |
+| new | If the change adds | Si el cambio sube las ventas | `plan.size` |
+| new | Every day | Todos los días | `plan.every` |
+| new | Mon, Wed and Fri only | Solo lunes, miércoles y viernes | `plan.alternate` |
+| new | about {n} weeks | unas {n} semanas | `plan.weeks` |
+| new | more than 12 weeks | más de 12 semanas | `plan.longer` |
+| new | Running a change on some days and not others lets us compare them side by side, which often gets to an answer sooner. A change that builds slowly may take longer than this. | Hacer un cambio solo algunos días permite comparar lado a lado los días con y sin el cambio, y muchas veces se llega antes a una respuesta. Un cambio que crece poco a poco puede tardar más. | `plan.read` |
+| new | We need about five months of your sales to work this out. | Necesitamos unos cinco meses de sus ventas para calcularlo. | `plan.tooShort` |
+| new | We could not work this out for this file. | No pudimos calcularlo para este archivo. | `plan.failed` |
+| new | Did it pay? | ¿Valió la pena? | `payoff.title` |
+| new | Sales are not profit. Two numbers turn this answer into money left over each week. They stay on this page. | Ventas no es lo mismo que ganancia. Dos números convierten esta respuesta en el dinero que queda cada semana. No salen de esta página. | `payoff.intro` |
+| new | What does the change cost you each week? | ¿Cuánto le cuesta el cambio cada semana? | `payoff.cost` |
+| new | Staff hours, discounts given away, ads. Enter 0 if nothing. | Horas de personal, descuentos que regala, anuncios. Escriba 0 si no cuesta nada. | `payoff.costHint` |
+| new | Of each $100 in sales, how many dollars are left after paying for the goods sold? | De cada $100 en ventas, ¿cuántos dólares le quedan después de pagar la mercancía vendida? | `payoff.kept` |
+| new | Your bookkeeper or your point-of-sale margin report can tell you. For example, 35. | Su contador o el informe de margen de su punto de venta se lo puede decir. Por ejemplo, 35. | `payoff.keptHint` |
+| new | Please enter a weekly cost of 0 or more, like 120. | Escriba un costo semanal de 0 o más, por ejemplo 120. | `payoff.errorCost` |
+| new | Please enter a number above 0 and up to 100, like 35. | Escriba un número mayor que 0 y hasta 100, por ejemplo 35. | `payoff.errorKept` |
+| new | Before the change, these days brought in about {base} a week. | Antes del cambio, estos días dejaban unos {base} a la semana en ventas. | `payoff.base` |
+| new | After the cost of goods and the change's own cost, the change leaves between {lo} and {hi} a week ({mid} at our middle estimate). | Después del costo de la mercancía y del costo del propio cambio, el cambio deja entre {lo} y {hi} a la semana ({mid} según nuestra estimación central). | `payoff.result` |
+| new | So it likely pays for itself. | Así que probablemente se paga solo. | `payoff.pays` |
+| new | So it likely does not pay for itself. | Así que probablemente no se paga solo. | `payoff.doesNot` |
+| new | So we can't tell yet whether it pays for itself. | Así que todavía no podemos saber si se paga solo. | `payoff.cantTell` |
