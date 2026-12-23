@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { DailyData } from '../types';
 import { parseCsv, parseXlsx, type RawTable } from '../data/parseFile';
-import { guessColumns } from '../data/guessColumns';
+import { daysAcross, guessColumns } from '../data/guessColumns';
+import { combineTables } from '../data/combine';
 import { toDaily } from '../data/toDaily';
 import { daysBetween } from '../data/parseDate';
 import { sampleBakery } from '../sample/bakery';
@@ -9,6 +10,7 @@ import { loadPracticeTable } from '../practice/files';
 import { fmtDate, fmtDateList, useT } from '../i18n/i18n';
 import { demoFor, demoKey, PRACTICE, type Demo } from './practice';
 import { SeriesChart } from './SeriesChart';
+import { SalesFileHelp } from './SalesFileHelp';
 
 interface Props {
   data: DailyData | null;
@@ -24,6 +26,11 @@ interface Props {
 type Cols = { date: number; sales: number };
 
 const SHOPS: readonly Demo['id'][] = ['bakery', ...PRACTICE.map((p) => p.id)];
+
+/** Too little in it to be a sales file: fewer than two columns, or no rows. */
+function unreadable(tbl: RawTable): boolean {
+  return tbl.headers.length < 2 || !tbl.rows.length;
+}
 
 function isExcel(name: string): boolean {
   const n = name.toLowerCase();
@@ -48,6 +55,7 @@ export function ImportStep({ data, demo, onData, onGuide, openDemo, onDemoOpened
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [opening, setOpening] = useState<Demo['id'] | null>(null);
+  const [overlap, setOverlap] = useState(0); // days found in more than one of the files loaded together
   const current = useRef<Demo | null>(null); // the shop the table belongs to, kept when columns change
   const request = useRef(0);
 
@@ -64,29 +72,45 @@ export function ImportStep({ data, demo, onData, onGuide, openDemo, onDemoOpened
   }
 
   function fail(key: string) {
+    setOverlap(0);
     setTable(null);
     setCols(null);
     setError(key);
     onData(null, null);
   }
 
-  async function readFile(file: File) {
+  async function readOne(file: File): Promise<RawTable> {
+    try {
+      return isExcel(file.name) ? parseXlsx(await file.arrayBuffer()) : parseCsv(await file.text());
+    } catch {
+      return { headers: [], rows: [] };
+    }
+  }
+
+  /** One file, or several exports of the same report (one per year, say) loaded together. */
+  async function readFiles(files: File[]) {
     const id = ++request.current;
     current.current = null;
     setOpening(null);
-    let tbl: RawTable;
-    try {
-      tbl = isExcel(file.name) ? parseXlsx(await file.arrayBuffer()) : parseCsv(await file.text());
-    } catch {
-      tbl = { headers: [], rows: [] };
-    }
+    const tables = await Promise.all(files.map(readOne));
     if (id !== request.current) return;
-    if (tbl.headers.length < 2 || !tbl.rows.length) {
+    if (tables.some(daysAcross)) {
+      fail('data.daysAcross');
+      return;
+    }
+    if (tables.some(unreadable)) {
       fail('data.readError');
       return;
     }
-    setTable(tbl);
-    apply(tbl, guessColumns(tbl) ?? { date: 0, sales: 1 });
+    const cols = guessColumns(tables[0]) ?? { date: 0, sales: 1 };
+    const combined = combineTables(tables, cols);
+    if ('error' in combined) {
+      fail(combined.error);
+      return;
+    }
+    setOverlap(combined.overlapDays);
+    setTable(combined.table);
+    apply(combined.table, cols);
   }
 
   function openShop(shop: Demo['id']) {
@@ -94,6 +118,7 @@ export function ImportStep({ data, demo, onData, onGuide, openDemo, onDemoOpened
     const d = demoFor(shop);
     current.current = d;
     setError(null);
+    setOverlap(0);
     if (shop === 'bakery') {
       setOpening(null);
       setTable(null);
@@ -125,15 +150,15 @@ export function ImportStep({ data, demo, onData, onGuide, openDemo, onDemoOpened
   }, [openDemo]);
 
   const pick = (e: Event) => {
-    const f = (e.currentTarget as HTMLInputElement).files?.[0];
-    if (f) void readFile(f);
+    const files = [...((e.currentTarget as HTMLInputElement).files ?? [])];
+    if (files.length) void readFiles(files);
   };
 
   const drop = (e: DragEvent) => {
     e.preventDefault();
     setDragging(false);
-    const f = e.dataTransfer?.files?.[0];
-    if (f) void readFile(f);
+    const files = [...(e.dataTransfer?.files ?? [])];
+    if (files.length) void readFiles(files);
   };
 
   const columnSelect = (which: keyof Cols, labelKey: string) => (
@@ -197,10 +222,11 @@ export function ImportStep({ data, demo, onData, onGuide, openDemo, onDemoOpened
         <p>{t('data.drop')}</p>
         <label class="btn btn-secondary file-btn">
           {t('btn.chooseFile')}
-          <input class="visually-hidden" type="file" accept=".csv,.txt,.xlsx,.xls,text/csv" onChange={pick} />
+          <input class="visually-hidden" type="file" multiple accept=".csv,.txt,.xlsx,.xls,text/csv" onChange={pick} />
         </label>
         <p class="hint drop-hint">{t('data.whatFile')}</p>
       </div>
+      <SalesFileHelp />
 
       {data ? (
         <details class="try-shops">
@@ -256,6 +282,7 @@ export function ImportStep({ data, demo, onData, onGuide, openDemo, onDemoOpened
           <div data-testid="import-summary">
             <p>{t('data.found', { days: daysBetween(data.first, data.last) + 1, first: fmtDate(data.first), last: fmtDate(data.last) })}</p>
             <p>{t('data.closedDays', { n: data.closed.length })}</p>
+            {overlap > 0 ? <p>{t('data.overlap', { n: overlap })}</p> : null}
           </div>
           {data.gaps.map((g) => (
             <p key={g.start}>{t('data.gap', { start: fmtDate(g.start), end: fmtDate(g.end) })}</p>

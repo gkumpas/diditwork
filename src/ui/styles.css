@@ -1035,3 +1035,80 @@ details.try-shops > summary {
     transition: none !important;
   }
 }
+
+/* "Where do I get this file?" */
+.file-help {
+  margin-top: 0.75rem;
+}
+
+.file-help > summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.file-help-pick {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--ink-2);
+}
+
+.pos-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pos-chip {
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pos-chip:hover {
+  border-color: var(--accent);
+}
+
+.pos-chip[aria-pressed='true'] {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.pos-steps {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.pos-steps ol {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.pos-steps li + li {
+  margin-top: 0.3rem;
+}
+
+.pos-status {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+
+.pos-status.checked {
+  color: var(--accent);
+  font-weight: 600;
+}
