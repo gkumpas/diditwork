@@ -27,7 +27,7 @@
   "data.found": "We found {days} days, {first} to {last}.",
   "data.closedDays": "{n} days with no sales (treated as closed).",
   "data.gap": "No sales from {start} to {end}. We treat this as a gap, not as ordinary closed days.",
-  "data.negativeDays": "{n} days had negative totals (refunds). We kept them as they are.",
+  "data.negativeDays": "{n} days had a total below zero after refunds ({dates}). We left them out of the analysis.",
   "data.chartTitle": "Your daily sales",
   "data.readError": "We could not read that file. Please check that it is a CSV or Excel file with a date column and a sales column.",
   "data.noDates": "We could not find dates in that column. Dates should look like 3/8/2025.",
@@ -68,8 +68,8 @@
   "answer.withoutOutliers": "Without the unusual days we flagged: {pct}.",
   "headline.probablyUp": "Probably a little. About {pct}.",
   "headline.yesUp": "Yes. About {pct}.",
-  "headline.noDown": "No. It lowered sales about {pct}.",
-  "headline.probablyDown": "Probably lowered sales a little. About {pct}.",
+  "headline.noDown": "No. It lowered sales by about {pct}.",
+  "headline.probablyDown": "Probably lowered sales a little, by about {pct}.",
   "headline.littleOrNone": "Little or no effect. Likely between {lo} and {hi}.",
   "headline.cantTell": "This data can't tell whether it worked. Anywhere from {lo} to {hi}.",
   "headline.range": "(likely between {lo} and {hi})",
@@ -178,5 +178,8 @@
   "health.cushionLineLess": "Your cash covers less than a week of the slow season.",
   "health.cushionFixedOnlyOne": "Your cash covers about 1 week of fixed costs. This ignores sales.",
   "health.cushionFixedOnlyLess": "Your cash covers less than a week of fixed costs. This ignores sales.",
-  "health.cushionNoSlow": "We did not find a clear slow season, so this uses your typical recent week of sales, {sales}."
+  "health.cushionNoSlow": "We did not find a clear slow season, so this uses your typical recent week of sales, {sales}.",
+  "data.moreDates": "and {n} more",
+  "chance.weekly": "The chance check is not run for changes to which days you are open.",
+  "math.weeks": "Weeks used"
 }

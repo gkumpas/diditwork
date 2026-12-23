@@ -3,6 +3,7 @@ import type { ChangeSpec, DailyData, DayRow, ISODate } from '../../src/types';
 import { addDays, weekday } from '../../src/data/parseDate';
 import { analyzeChange, stripAnswer, type Answer } from '../../src/answer/analyze';
 import { REFUSAL_REASONS, type RefusalReason } from '../../src/stats/checks';
+import { sampleBakery } from '../../src/sample/bakery';
 
 /** Seeded standard normal draws (mulberry32 + Box-Muller). */
 function normals(seed: number): () => number {
@@ -82,7 +83,7 @@ describe('refusals', () => {
     expect(a.headline).toBeUndefined();
     expect(a.placebo).toBeNull();
     expect(a.warnings).toEqual([]);
-    expect(a.suggestion).toBe('moreData');
+    expect(a.suggestion).toBe(['tooFewBefore', 'tooFewDuring', 'tooFewWeeks'].includes(reason) ? 'moreData' : null);
     expect(a.outcome).toBe(c.changesOpenDays ? 'weekly' : 'daily');
     expect(nonFinite(a)).toEqual([]);
   });
@@ -189,6 +190,23 @@ describe('ok answers', () => {
     expect(a.estimateWithoutOutliers).toBeDefined();
     expect(a.estimateWithoutOutliers!.nObs).toBe(a.estimate!.nObs - 2);
   });
+});
+
+test('sample bakery closed May 1-14 2025 with a promo on reopening: a finite raw number, nothing NaN', () => {
+  const full = sampleBakery();
+  const shut = (d: ISODate) => d >= '2025-05-01' && d <= '2025-05-14';
+  const data: DailyData = {
+    ...full,
+    days: full.days.filter((r) => !shut(r.date)),
+    closed: [...full.closed, ...full.days.filter((r) => shut(r.date)).map((r) => r.date)].sort(),
+  };
+  const a = analyzeChange(data, spec('2025-05-15', '2025-05-28'));
+  expect(a.status).toBe('ok');
+  expect(a.breakdown!.rawPct).not.toBeNull();
+  expect(Number.isFinite(a.breakdown!.rawPct)).toBe(true);
+  expect(Number.isFinite(a.breakdown!.otherPp)).toBe(true);
+  expect(a.breakdown!.pieces.every((p) => Number.isFinite(p.pp))).toBe(true);
+  expect(nonFinite(a)).toEqual([]);
 });
 
 describe('weekly route', () => {

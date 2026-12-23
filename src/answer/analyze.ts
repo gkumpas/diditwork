@@ -28,8 +28,12 @@ export interface Answer {
   headline?: { key: HeadlineKey; showNumber: boolean };
   breakdown?: Breakdown;
   warnings: Warning[];
-  suggestion: Suggestion;
+  /** Always set on an ok answer; on a refusal only when more data would help. */
+  suggestion: Suggestion | null;
 }
+
+/** Refusals that more data can fix; the others (dates, ticked days, a clashing event) get no suggestion. */
+const MORE_DATA_REFUSALS: ReadonlySet<Refusal['reason']> = new Set(['tooFewBefore', 'tooFewDuring', 'tooFewWeeks']);
 
 const WEEKDAYS_IN_WEEK = 7;
 
@@ -46,7 +50,7 @@ export function analyzeChange(data: DailyData, change: ChangeSpec): Answer {
     outcome,
     placebo: null,
     warnings: [],
-    suggestion: 'moreData',
+    suggestion: MORE_DATA_REFUSALS.has(r.reason) ? 'moreData' : null,
   });
 
   const r = refusal(data, change);

@@ -7,6 +7,13 @@ import { toDaily } from '../../src/data/toDaily';
 const fx = (n: string) => new URL(`../fixtures/${n}`, import.meta.url);
 
 describe('import', () => {
+  test('sales header preference: net sales, then total sales, then sales, then total, then the Spanish words', () => {
+    const table = (headers: string[]) => ({ headers, rows: [headers.map((_, i) => (i === 0 ? '2025-03-01' : '10'))] });
+    expect(guessColumns(table(['Fecha', 'Ventas', 'Total']))!.sales).toBe(2);
+    expect(guessColumns(table(['Date', 'Total', 'Sales']))!.sales).toBe(2);
+    expect(guessColumns(table(['Date', 'Total', 'Net sales']))!.sales).toBe(2);
+    expect(guessColumns(table(['Fecha', 'Ventas', 'Ventas netas']))!.sales).toBe(2);
+  });
   test('money', () => {
     expect(parseMoney('$1,234.50')).toBe(1234.5);
     expect(parseMoney('(12.00)')).toBe(-12);

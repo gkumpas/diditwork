@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import en from '../../src/i18n/en.json';
 import es from '../../src/i18n/es.json';
-import { t, setLang, getLang, detectLang, fmtPct, fmtMoney, fmtDate } from '../../src/i18n/i18n';
+import { t, setLang, getLang, detectLang, fmtPct, fmtPctAbs, fmtPoints, fmtDateList, fmtMoney, fmtDate } from '../../src/i18n/i18n';
 import { LABELS, HEADLINE_KEYS } from '../../src/answer/verdict';
 import { REFUSAL_REASONS, WARNING_KEYS } from '../../src/stats/checks';
 import { PIECE_KEYS } from '../../src/stats/decompose';
@@ -66,6 +66,7 @@ describe('copy files', () => {
       ...HOLIDAY_KEYS.map((k) => `holiday.${k}`),
       'sample.promoLabel', 'sample.name', 'chance.line', 'chance.none', 'chance.tooShort',
       'error.analysisFailed', 'math.seKind.classical', 'math.seKind.hac', 'math.range90',
+      'chance.weekly', 'math.weeks', 'data.moreDates', 'answer.other',
     ];
     for (const k of need) {
       expect(enMap[k], `en ${k}`).toBeTruthy();
@@ -126,6 +127,24 @@ describe('formatting', () => {
     expect(fmtPct(-9)).toBe('\u22129\u00a0%');
     expect(fmtPct(6)).toBe('+6\u00a0%');
     expect(fmtPct(0)).toBe('0\u00a0%');
+  });
+  it('fmtPctAbs drops the sign, fmtPoints keeps it without a percent sign', () => {
+    setLang('en');
+    expect(fmtPctAbs(-12.4)).toBe('12%');
+    expect(fmtPctAbs(7.6)).toBe('8%');
+    expect(fmtPctAbs(-0.2)).toBe('0%');
+    expect(fmtPoints(-5.4)).toBe('\u22125');
+    expect(fmtPoints(4.6)).toBe('+5');
+    setLang('es');
+    expect(fmtPctAbs(-12)).toBe('12\u00a0%');
+  });
+  it('fmtDateList shows up to five dates, then how many more', () => {
+    setLang('en');
+    expect(fmtDateList(['2025-03-01', '2025-03-02'])).toBe('Mar 1, 2025; Mar 2, 2025');
+    const seven = ['01', '02', '03', '04', '05', '06', '07'].map((d) => `2025-03-${d}`);
+    expect(fmtDateList(seven)).toBe('Mar 1, 2025; Mar 2, 2025; Mar 3, 2025; Mar 4, 2025; Mar 5, 2025; and 2 more');
+    setLang('es');
+    expect(fmtDateList(seven).endsWith('y 2 más')).toBe(true);
   });
   it('fmtMoney and fmtDate follow the language', () => {
     setLang('en');

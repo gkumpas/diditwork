@@ -28,7 +28,7 @@
   "data.found": "Encontramos {days} días, del {first} al {last}.",
   "data.closedDays": "{n} días sin ventas (los tomamos como cerrados).",
   "data.gap": "No hay ventas del {start} al {end}. Lo tomamos como una pausa larga, no como días normales de cierre.",
-  "data.negativeDays": "{n} días tuvieron totales negativos (reembolsos). Los dejamos tal cual.",
+  "data.negativeDays": "{n} días tuvieron un total menor que cero después de los reembolsos ({dates}). Los dejamos fuera del análisis.",
   "data.chartTitle": "Sus ventas diarias",
   "data.readError": "No pudimos leer ese archivo. Revise que sea un archivo CSV o Excel con una columna de fechas y una de ventas.",
   "data.noDates": "No encontramos fechas en esa columna. Las fechas deben verse como 3/8/2025.",
@@ -69,8 +69,8 @@
   "answer.withoutOutliers": "Sin los días fuera de lo común que marcamos: {pct}.",
   "headline.probablyUp": "Probablemente un poco. Cerca de {pct}.",
   "headline.yesUp": "Sí. Cerca de {pct}.",
-  "headline.noDown": "No. Redujo las ventas cerca de {pct}.",
-  "headline.probablyDown": "Probablemente redujo un poco las ventas. Cerca de {pct}.",
+  "headline.noDown": "No. Redujo las ventas en cerca de {pct}.",
+  "headline.probablyDown": "Probablemente redujo un poco las ventas, en cerca de {pct}.",
   "headline.littleOrNone": "Poco o ningún efecto. Probablemente entre {lo} y {hi}.",
   "headline.cantTell": "Estos datos no permiten saber si funcionó. Cualquier cosa entre {lo} y {hi}.",
   "headline.range": "(probablemente entre {lo} y {hi})",
@@ -179,5 +179,8 @@
   "health.cushionLineLess": "Su efectivo cubre menos de una semana de la temporada baja.",
   "health.cushionFixedOnlyOne": "Su efectivo cubre cerca de 1 semana de gastos fijos. Esto no toma en cuenta las ventas.",
   "health.cushionFixedOnlyLess": "Su efectivo cubre menos de una semana de gastos fijos. Esto no toma en cuenta las ventas.",
-  "health.cushionNoSlow": "No encontramos una temporada baja clara, así que esto usa su semana reciente típica de ventas, {sales}."
+  "health.cushionNoSlow": "No encontramos una temporada baja clara, así que esto usa su semana reciente típica de ventas, {sales}.",
+  "data.moreDates": "y {n} más",
+  "chance.weekly": "La comprobación de casualidad no se hace para cambios en los días que usted abre.",
+  "math.weeks": "Semanas usadas"
 }

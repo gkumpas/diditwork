@@ -5,7 +5,7 @@ import { guessColumns } from '../data/guessColumns';
 import { toDaily } from '../data/toDaily';
 import { daysBetween } from '../data/parseDate';
 import { sampleBakery } from '../sample/bakery';
-import { fmtDate, useT } from '../i18n/i18n';
+import { fmtDate, fmtDateList, useT } from '../i18n/i18n';
 import { SeriesChart } from './SeriesChart';
 
 interface Props {
@@ -144,7 +144,11 @@ export function ImportStep({ data, sample, onData }: Props) {
           {data.gaps.map((g) => (
             <p key={g.start}>{t('data.gap', { start: fmtDate(g.start), end: fmtDate(g.end) })}</p>
           ))}
-          {data.nonPositive.length ? <p>{t('data.negativeDays', { n: data.nonPositive.length })}</p> : null}
+          {data.nonPositive.length ? (
+            <p data-testid="negative-days">
+              {t('data.negativeDays', { n: data.nonPositive.length, dates: fmtDateList(data.nonPositive) })}
+            </p>
+          ) : null}
           <p class="note">{sample ? t('sample.note') : t('data.dateOrder')}</p>
           <SeriesChart days={data.days} title={t('data.chartTitle')} />
         </div>

@@ -3,7 +3,7 @@ import type { ChangeSpec, DailyData } from '../types';
 import type { Answer } from '../answer/analyze';
 import type { Warning } from '../stats/checks';
 import { addDays } from '../data/parseDate';
-import { fmtDate, fmtPct, t as tr, useT } from '../i18n/i18n';
+import { fmtDate, fmtPct, fmtPctAbs, fmtPoints, t as tr, useT } from '../i18n/i18n';
 import { changeName } from './ChangeForm';
 import { MathPanel } from './MathPanel';
 import { SeriesChart } from './SeriesChart';
@@ -19,6 +19,10 @@ const CHART_DAYS_BEFORE = 56;
 const CHART_DAYS_AFTER = 28;
 /** At 1 in 2 or more often, "about 1 of k" reads oddly; say the size is common instead. */
 const COMMON_K = 2;
+/** The "other" line joins the why list only above this many points, like the named pieces. */
+const OTHER_PP = 3;
+/** Headlines whose copy already says "lowered", so the number is shown without a sign. */
+const DOWN_KEYS = new Set(['noDown', 'probablyDown']);
 
 /** The headline sentence, with the effect number in its own element when it may be shown. */
 function headlineParts(key: string, pct: string, lo: string, hi: string, showNumber: boolean): ComponentChildren {
@@ -49,7 +53,8 @@ function warningText(w: Warning): string {
   }
 }
 
-function chanceText(placebo: Answer['placebo']): string {
+function chanceText(placebo: Answer['placebo'], outcome: Answer['outcome']): string {
+  if (outcome === 'weekly') return tr('chance.weekly');
   if (placebo === null) return tr('chance.tooShort');
   if (placebo.share === 0) return tr('chance.none', { n: placebo.nWindows });
   const k = Math.round(1 / placebo.share);
@@ -85,7 +90,7 @@ export function AnswerView({ answer, change, data }: Props) {
     );
   }
 
-  const pct = fmtPct(est.effectPct);
+  const pct = DOWN_KEYS.has(head.key) ? fmtPctAbs(est.effectPct) : fmtPct(est.effectPct);
   const lo = fmtPct(est.lo90Pct);
   const hi = fmtPct(est.hi90Pct);
   const shown = head.showNumber;
@@ -95,19 +100,23 @@ export function AnswerView({ answer, change, data }: Props) {
   const suggestion = (
     <section class="answer-part">
       <h4>{t('answer.whatClearer')}</h4>
-      <p>{t(`suggestion.${answer.suggestion}`)}</p>
+      {answer.suggestion ? <p>{t(`suggestion.${answer.suggestion}`)}</p> : null}
     </section>
   );
 
+  // No raw number (too few open days to compare) means no raw line and no why list.
+  const raw = shown && bd && bd.rawPct !== null ? bd : null;
+  const otherShown = raw !== null && raw.otherPp !== null && OTHER_PP < Math.abs(raw.otherPp);
   const why =
-    shown && bd && (bd.bullets.length || bd.lastYear) ? (
+    raw && (raw.bullets.length || raw.lastYear || otherShown) ? (
       <section class="answer-part">
         <h4>{t('answer.whyRawMisleads')}</h4>
         <ul>
-          {bd.bullets.map((k) => (
+          {raw.bullets.map((k) => (
             <li key={k}>{t(`piece.${k}`)}</li>
           ))}
-          {bd.lastYear ? <li>{t('answer.lastYear', { pct: fmtPct(bd.lastYear.pct) })}</li> : null}
+          {otherShown ? <li data-testid="why-other">{t('answer.other', { pp: fmtPoints(raw.otherPp!) })}</li> : null}
+          {raw.lastYear ? <li>{t('answer.lastYear', { pct: fmtPct(raw.lastYear.pct) })}</li> : null}
         </ul>
       </section>
     ) : null;
@@ -121,7 +130,7 @@ export function AnswerView({ answer, change, data }: Props) {
         {shown && head.key !== 'littleOrNone' ? ' ' + t('headline.range', { lo, hi }) : null}
       </p>
       {shown ? null : suggestion}
-      {shown && bd ? <p class="raw">{t('answer.rawSays', { pct: fmtPct(bd.rawPct) })}</p> : null}
+      {raw ? <p class="raw">{t('answer.rawSays', { pct: fmtPct(raw.rawPct!) })}</p> : null}
       <SeriesChart
         days={data.days}
         title={t('data.chartTitle')}
@@ -134,7 +143,7 @@ export function AnswerView({ answer, change, data }: Props) {
         <h4>{t('answer.howSure')}</h4>
         <p>
           <strong class={`label label-${answer.label}`}>{t(`label.${answer.label}`)}</strong>
-          {' ' + chanceText(answer.placebo)}
+          {' ' + chanceText(answer.placebo, answer.outcome)}
         </p>
         {answer.warnings.length ? (
           <ul class="warnings">

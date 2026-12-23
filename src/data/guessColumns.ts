@@ -3,7 +3,7 @@ import { parseDate } from './parseDate';
 
 const DATE_WORDS = ['date', 'day', 'fecha', 'dia'];
 // Most preferred first; net beats gross.
-const SALES_WORDS = ['net sales', 'net', 'total sales', 'sales', 'total', 'ventas netas', 'ventas', 'total'];
+const SALES_WORDS = ['net sales', 'net', 'total sales', 'sales', 'total', 'ventas netas', 'ventas'];
 
 function norm(h: string): string {
   return h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();

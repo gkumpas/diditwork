@@ -66,6 +66,25 @@ export function fmtPct(x: number): string {
   return `${sign}${Math.abs(r)}${getLang() === 'es' ? NBSP : ''}%`;
 }
 
+/** Unsigned whole percent, for copy that already says the direction ("lowered sales by about 12%"). */
+export function fmtPctAbs(x: number): string {
+  return `${Math.abs(Math.round(x))}${getLang() === 'es' ? NBSP : ''}%`;
+}
+
+/** Signed whole number of percentage points with a real minus sign: "+4" / "\u22125". */
+export function fmtPoints(x: number): string {
+  const r = Math.round(x);
+  return `${r > 0 ? '+' : r < 0 ? MINUS : ''}${Math.abs(r)}`;
+}
+
+/** Up to max dates, separated by semicolons, then "and N more" when there are more. */
+export function fmtDateList(dates: ISODate[], max = 5): string {
+  const shown = dates.slice(0, max).map(fmtDate);
+  const more = dates.length - shown.length;
+  if (more > 0) shown.push(t('data.moreDates', { n: more }));
+  return shown.join('; ');
+}
+
 export function fmtMoney(x: number): string {
   return new Intl.NumberFormat(LOCALE[getLang()], { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(x);
 }

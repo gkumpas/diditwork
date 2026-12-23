@@ -6,6 +6,7 @@ import { typicalWeek } from '../../src/health/typicalWeek';
 import { yoyGrowth } from '../../src/health/growth';
 import { slowSeason } from '../../src/health/slowSeason';
 import { fitBaseline, seasonEffect } from '../../src/health/baseline';
+import { fullWeeks } from '../../src/health/weeks';
 
 /** Seeded uniform generator (mulberry32). */
 function mulberry32(seed: number): () => number {
@@ -42,8 +43,22 @@ describe('cashCushion', () => {
   test('cushion fixed only', () => expect(cashCushion({ cash: 5000, monthlyFixed: 52000 / 12 }, 3000)).toEqual({ kind: 'fixedOnly', weeks: expect.closeTo(5, 6) }));
   test('a shortfall of exactly zero counts as covered', () =>
     expect(cashCushion({ cash: 5000, monthlyFixed: 52000 / 12, grossMarginPct: 100 / 3 }, 3000)).toEqual({ kind: 'covered' }));
-  test('weeks round to one decimal', () =>
+  test('weeks are returned unrounded: cash equal to one week of fixed costs is exactly 1 week', () =>
     expect(cashCushion({ cash: 1000, monthlyFixed: 52000 / 12 }, 0)).toEqual({ kind: 'fixedOnly', weeks: expect.closeTo(1, 6) }));
+});
+
+describe('fullWeeks', () => {
+  test('leaves out every week that overlaps a gap', () => {
+    // 2025-03-03 is a Monday. Gap from Thursday 2025-03-13 to Monday 2025-03-31.
+    const gap = { start: '2025-03-13', end: '2025-03-31' };
+    const base = makeData('2025-03-03', '2025-04-20', (d) => (d >= gap.start && d <= gap.end ? 0 : 100));
+    const data = { ...base, gaps: [gap] };
+    const mondays = fullWeeks(data).map((w) => w.monday);
+    expect(mondays).toEqual(['2025-03-03', '2025-04-07', '2025-04-14']);
+    expect(fullWeeks(base).map((w) => w.monday)).toEqual([
+      '2025-03-03', '2025-03-10', '2025-03-17', '2025-03-24', '2025-03-31', '2025-04-07', '2025-04-14',
+    ]);
+  });
 });
 
 describe('recentWeeklyMedian', () => {

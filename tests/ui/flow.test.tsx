@@ -5,7 +5,7 @@ import { App } from '../../src/ui/App';
 import { SeriesChart } from '../../src/ui/SeriesChart';
 import { analyzeChange, stripAnswer, type Answer } from '../../src/answer/analyze';
 import { sampleBakery, samplePromo } from '../../src/sample/bakery';
-import { t, setLang, useT, fmtPct, fmtDate } from '../../src/i18n/i18n';
+import { t, setLang, useT, fmtPct, fmtDate, fmtDateList } from '../../src/i18n/i18n';
 import type { ChangeSpec, DailyData } from '../../src/types';
 
 type Run = (d: DailyData, c: ChangeSpec) => Promise<Answer>;
@@ -127,7 +127,7 @@ describe('the answer', () => {
     expect(headline.textContent).toContain(t('headline.probablyUp', { pct: fmtPct(e.effectPct) }));
     expect(headline.textContent).toContain(t('headline.range', { lo: fmtPct(e.lo90Pct), hi: fmtPct(e.hi90Pct) }));
     expect(screen.getByTestId('headline-number').textContent).toBe(fmtPct(e.effectPct));
-    expect(screen.getByText(t('answer.rawSays', { pct: fmtPct(a.breakdown!.rawPct) }))).toBeTruthy();
+    expect(screen.getByText(t('answer.rawSays', { pct: fmtPct(a.breakdown!.rawPct!) }))).toBeTruthy();
     expect(a.breakdown!.bullets).toContain('weekday');
     expect(screen.getByText(t('piece.weekday'))).toBeTruthy();
     const p = a.placebo!;
@@ -225,6 +225,132 @@ describe('the answer', () => {
   });
 });
 
+describe('final-review fixes', () => {
+  const okAnswer = (over: Partial<Answer>): Answer => ({
+    status: 'ok',
+    outcome: 'daily',
+    estimate: { ...baseEstimate, effectPct: -12, lo90Pct: -20, hi90Pct: -4 },
+    placebo: { share: 0.01, nWindows: 200 },
+    label: 'fairlySure',
+    headline: { key: 'noDown', showNumber: true },
+    breakdown: { rawPct: -10, pieces: [], otherPp: 0, bullets: [], lastYear: null },
+    warnings: [],
+    suggestion: 'longer',
+    ...over,
+  });
+
+  it('a raw comparison with too few open days hides the raw line and the why list, and never shows NaN', async () => {
+    const noRaw = okAnswer({
+      breakdown: { rawPct: null, pieces: [], otherPp: null, bullets: [], lastYear: { pct: 8 } },
+    });
+    await loadSampleAndCheck(async () => noRaw);
+    await screen.findByTestId('headline');
+    expect(document.body.textContent).not.toContain(t('answer.whyRawMisleads'));
+    expect(document.body.textContent).not.toContain(t('answer.rawSays', { pct: '' }).replace('.', '').trim());
+    expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
+  });
+
+  it('the sample bakery closed May 1-14 2025 with a promo on reopening shows a real raw number', async () => {
+    const full = sampleBakery();
+    const shut = (d: string) => d >= '2025-05-01' && d <= '2025-05-14';
+    const data = { ...full, days: full.days.filter((r) => !shut(r.date)) };
+    const c: ChangeSpec = { ...samplePromo, start: '2025-05-15', end: '2025-05-28', weekdays: [true, true, true, true, true, true, true] };
+    const real = stripAnswer(analyzeChange(data, c));
+    // The real label is Can't tell, which hides the raw line; force a shown headline so the raw line renders.
+    const up = real.estimate!.effectPct >= 0;
+    const a: Answer = { ...real, label: 'moderately', headline: { key: up ? 'probablyUp' : 'probablyDown', showNumber: true } };
+    await loadSampleAndCheck(async () => a);
+    await screen.findByTestId('headline');
+    expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
+    expect(Number.isFinite(a.breakdown!.rawPct)).toBe(true);
+    expect(screen.getByText(t('answer.rawSays', { pct: fmtPct(a.breakdown!.rawPct!) }))).toBeTruthy();
+  });
+
+  it('lists the unexplained remainder when it is above 3 points, and not when it is below', async () => {
+    const big = okAnswer({ breakdown: { rawPct: -4, pieces: [], otherPp: 6.4, bullets: [], lastYear: null } });
+    await loadSampleAndCheck(async () => big);
+    expect((await screen.findByTestId('why-other')).textContent).toBe(t('answer.other', { pp: '+6' }));
+    cleanup();
+    const small = okAnswer({ breakdown: { rawPct: -10, pieces: [], otherPp: -2.9, bullets: [], lastYear: null } });
+    await loadSampleAndCheck(async () => small);
+    await screen.findByTestId('headline');
+    expect(screen.queryByTestId('why-other')).toBeNull();
+  });
+
+  it.each([
+    ['en', 'noDown', 'No. It lowered sales by about 12%.'],
+    ['en', 'probablyDown', 'Probably lowered sales a little, by about 12%.'],
+    ['es', 'noDown', 'No. Redujo las ventas en cerca de 12\u00a0%.'],
+    ['es', 'probablyDown', 'Probablemente redujo un poco las ventas, en cerca de 12\u00a0%.'],
+  ] as const)('%s %s reads without a double negative', async (lang, key, sentence) => {
+    setLang(lang);
+    const label = key === 'noDown' ? 'fairlySure' : 'moderately';
+    await loadSampleAndCheck(async () => okAnswer({ label, headline: { key, showNumber: true } }));
+    const headline = await screen.findByTestId('headline');
+    expect(headline.textContent!.startsWith(sentence)).toBe(true);
+    expect(screen.getByTestId('headline-number').textContent).not.toContain('\u2212');
+  });
+
+  it('lists refund days by date, up to five and then how many more, and says they were left out', () => {
+    const lines = ['Date,Sales'];
+    for (let d = 1; d <= 28; d++) lines.push(`2025-03-${String(d).padStart(2, '0')},${d <= 7 ? -50 : 1000}`);
+    render(<App run={realRun} />);
+    const file = new File([lines.join('\n')], 'refunds.csv', { type: 'text/csv' });
+    fireEvent.change(screen.getByLabelText(t('btn.chooseFile')), { target: { files: [file] } });
+    return screen.findByTestId('negative-days').then((p) => {
+      const dates = ['2025-03-01', '2025-03-02', '2025-03-03', '2025-03-04', '2025-03-05', '2025-03-06', '2025-03-07'];
+      const list = fmtDateList(dates);
+      expect(list).toContain(fmtDate('2025-03-05'));
+      expect(list).not.toContain(fmtDate('2025-03-06'));
+      expect(list).toContain(t('data.moreDates', { n: 2 }));
+      expect(p.textContent).toBe(t('data.negativeDays', { n: 7, dates: list }));
+      expect(p.textContent).toContain('left them out');
+      expect(p.textContent).not.toContain('kept them');
+    });
+  });
+
+  it('a weekly (open days) answer says the chance check is not run and counts weeks in the math', async () => {
+    const weekly = okAnswer({
+      outcome: 'weekly',
+      estimate: { ...baseEstimate, effectPct: 14, lo90Pct: 5, hi90Pct: 23, nObs: 80 },
+      placebo: null,
+      label: 'moderately',
+      headline: { key: 'probablyUp', showNumber: true },
+      breakdown: undefined,
+    });
+    await loadSampleAndCheck(async () => weekly);
+    expect(await screen.findByText(t('chance.weekly'), { exact: false })).toBeTruthy();
+    expect(document.body.textContent).not.toContain(t('chance.tooShort'));
+    const math = screen.getByTestId('math').textContent ?? '';
+    expect(math).toContain(t('math.weeks'));
+    expect(math).not.toContain(t('math.rows'));
+  });
+
+  it("under Can't tell the math panel hides every point estimate and keeps the range and counts", async () => {
+    const hidden: Answer = {
+      ...cantTellAnswer,
+      estimate: { ...baseEstimate, effectPct: 37, lo90Pct: -9, hi90Pct: 83 },
+      estimateWithPostEnd: { ...baseEstimate, effectPct: 41, lo90Pct: -5, hi90Pct: 87 },
+      estimateWithoutOutliers: { ...baseEstimate, effectPct: 44, lo90Pct: -2, hi90Pct: 90 },
+    };
+    await loadSampleAndCheck(async () => hidden);
+    const math = (await screen.findByTestId('math')).textContent ?? '';
+    expect(math).not.toContain(t('math.effect'));
+    for (const n of ['37', '41', '44']) expect(math).not.toContain(n);
+    expect(math).toContain(t('math.rangeValue', { lo: fmtPct(-9), hi: fmtPct(83) }));
+    expect(math).toContain(baseEstimate.se.toFixed(4));
+    expect(math).toContain(String(baseEstimate.df));
+    expect(math).toContain(String(baseEstimate.nObs));
+  });
+
+  it('a refusal that more data cannot fix shows no suggestion', async () => {
+    const r: Answer = { ...refusedAnswer, refusal: { reason: 'endBeforeStart', have: 0, need: 0 }, suggestion: null };
+    await loadSampleAndCheck(async () => r);
+    expect(await screen.findByText(t('refusal.endBeforeStart'))).toBeTruthy();
+    expect(screen.queryByTestId('refusal-suggestion')).toBeNull();
+  });
+});
+
 describe('useT', () => {
   it('re-renders a component when the language changes', () => {
     function Title() {
@@ -275,7 +401,7 @@ describe('worker client', () => {
 });
 
 describe('series chart', () => {
-  it('keeps a negative (refund) day inside the viewBox', () => {
+  it('keeps a negative value inside the viewBox (defensive: refund days are left out of the data and never charted)', () => {
     const days = [
       { date: '2025-03-01', sales: 500 },
       { date: '2025-03-02', sales: -120 },
