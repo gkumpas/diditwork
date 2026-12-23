@@ -354,5 +354,17 @@
   "feedback.send": "Send",
   "feedback.sent": "Thank you. Every reply is read.",
   "feedback.failed": "We could not send that. Check your connection and try again.",
-  "btn.print": "Print or save as PDF"
+  "btn.print": "Print or save as PDF",
+  "plan.title": "Planning a change? See how long to run it",
+  "plan.intro": "We use your own sales. We pretend some recent weeks got a boost, run the same check the answer uses, and see how soon it would have caught the boost 8 times out of 10.",
+  "plan.go": "Work it out",
+  "plan.working": "Working it out...",
+  "plan.size": "If the change adds",
+  "plan.every": "Every day",
+  "plan.alternate": "Mon, Wed and Fri only",
+  "plan.weeks": "about {n} weeks",
+  "plan.longer": "more than 12 weeks",
+  "plan.read": "Running a change on some days and not others lets us compare them side by side, which often gets to an answer sooner. A change that builds slowly may take longer than this.",
+  "plan.tooShort": "We need about five months of your sales to work this out.",
+  "plan.failed": "We could not work this out for this file."
 }

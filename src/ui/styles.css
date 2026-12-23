@@ -1302,3 +1302,37 @@ details.try-shops > summary {
   }
 }
 
+/* Planning a change? */
+.plan-test > summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 700;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.plan-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-table th,
+.plan-table td {
+  text-align: left;
+  padding: 0.5rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.plan-table thead th {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+
+.plan-table tbody th {
+  font-weight: 700;
+}
+

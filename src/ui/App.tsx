@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ChangeSpec, DailyData } from '../types';
 import type { Answer } from '../answer/analyze';
-import { runAnalysis } from '../worker/client';
+import { runAnalysis, runPlan } from '../worker/client';
 import { demoKey, type Demo } from './practice';
 import { Progress } from './Progress';
 import { useT } from '../i18n/i18n';
@@ -12,6 +12,7 @@ import { HealthTab } from './HealthTab';
 import { LanguageSwitch } from './LanguageSwitch';
 import { Guide } from './Guide';
 import { Compare } from './Compare';
+import { PlanTest } from './PlanTest';
 
 const TABS = ['answer', 'health'] as const;
 
@@ -21,7 +22,7 @@ type Result = { answer: Answer; change: ChangeSpec } | { failed: true };
  * The whole "did it work?" page: bring data, describe the change, the answer.
  * The answer card sits on top once there is one. run defaults to the worker.
  */
-export function App({ run = runAnalysis }: { run?: typeof runAnalysis }) {
+export function App({ run = runAnalysis, plan = runPlan }: { run?: typeof runAnalysis; plan?: typeof runPlan }) {
   const t = useT();
   const [data, setData] = useState<DailyData | null>(null);
   const [demo, setDemo] = useState<Demo | null>(null);
@@ -166,6 +167,7 @@ export function App({ run = runAnalysis }: { run?: typeof runAnalysis }) {
               setPendingDemo(null);
             }}
           />
+          {data ? <PlanTest key={dataVersion} data={data} plan={plan} /> : null}
           {data ? (
             <ChangeForm
               key={dataVersion}

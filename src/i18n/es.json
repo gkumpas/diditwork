@@ -355,5 +355,17 @@
   "feedback.send": "Enviar",
   "feedback.sent": "Gracias. Leemos cada respuesta.",
   "feedback.failed": "No pudimos enviarlo. Revise su conexión e intente de nuevo.",
-  "btn.print": "Imprimir o guardar como PDF"
+  "btn.print": "Imprimir o guardar como PDF",
+  "plan.title": "¿Piensa hacer un cambio? Vea cuánto tiempo mantenerlo",
+  "plan.intro": "Usamos sus propias ventas. Hacemos como si algunas semanas recientes hubieran tenido un aumento, aplicamos la misma revisión que usa la respuesta y vemos qué tan pronto lo habría detectado 8 de cada 10 veces.",
+  "plan.go": "Calcularlo",
+  "plan.working": "Calculando...",
+  "plan.size": "Si el cambio sube las ventas",
+  "plan.every": "Todos los días",
+  "plan.alternate": "Solo lunes, miércoles y viernes",
+  "plan.weeks": "unas {n} semanas",
+  "plan.longer": "más de 12 semanas",
+  "plan.read": "Hacer un cambio solo algunos días permite comparar lado a lado los días con y sin el cambio, y muchas veces se llega antes a una respuesta. Un cambio que crece poco a poco puede tardar más.",
+  "plan.tooShort": "Necesitamos unos cinco meses de sus ventas para calcularlo.",
+  "plan.failed": "No pudimos calcularlo para este archivo."
 }
