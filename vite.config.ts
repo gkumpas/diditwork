@@ -32,8 +32,8 @@ export default defineConfig({
         start_url: './',
         display: 'standalone',
         // Colors match --accent and --page in src/ui/styles.css.
-        theme_color: '#0e6b5c',
-        background_color: '#f3f6f8',
+        theme_color: '#0d7a6e',
+        background_color: '#f8f9fb',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
     }),
