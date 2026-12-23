@@ -32,9 +32,10 @@ export function SeriesChart({ days, title, from, to, band }: Props) {
     min = Math.min(min, r.sales);
     max = Math.max(max, r.sales);
   }
-  const top = max || 1;
+  const bottom = Math.min(0, min); // a refund day can total below zero
+  const top = max - bottom || 1;
   const x = (d: ISODate) => (daysBetween(lo, d) / span) * W;
-  const y = (v: number) => H - PAD - (v / top) * (H - 2 * PAD);
+  const y = (v: number) => H - PAD - ((v - bottom) / top) * (H - 2 * PAD);
   const points = shown.map((r) => `${x(r.date).toFixed(1)},${y(r.sales).toFixed(1)}`).join(' ');
 
   let bandRect = null;

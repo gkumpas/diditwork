@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/preact';
 import { App } from '../../src/ui/App';
+import { SeriesChart } from '../../src/ui/SeriesChart';
 import { analyzeChange, stripAnswer, type Answer } from '../../src/answer/analyze';
 import { sampleBakery, samplePromo } from '../../src/sample/bakery';
 import { t, setLang, useT, fmtPct, fmtDate } from '../../src/i18n/i18n';
@@ -43,6 +44,7 @@ beforeEach(() => setLang('en'));
 afterEach(() => {
   cleanup();
   setLang('en');
+  vi.unstubAllGlobals();
 });
 
 async function loadSampleAndCheck(run: Run) {
@@ -153,6 +155,28 @@ describe('the answer', () => {
     expect(await screen.findByText(t('refusal.tooFewBefore', { have: 12, need: 28 }))).toBeTruthy();
     expect(screen.getByText(t('answer.refusedTitle'))).toBeTruthy();
     expect(screen.queryByTestId('headline')).toBeNull();
+    expect(screen.getByTestId('refusal-suggestion').textContent).toBe(t('suggestion.moreData'));
+  });
+
+  it('never prints the number when showNumber is false, even for a headline with {pct}', async () => {
+    const hidden: Answer = {
+      ...cantTellAnswer,
+      estimate: { ...baseEstimate, effectPct: 37, lo90Pct: 20, hi90Pct: 55 },
+      label: 'moderately',
+      headline: { key: 'probablyUp', showNumber: false },
+    };
+    await loadSampleAndCheck(async () => hidden);
+    const headline = await screen.findByTestId('headline');
+    expect(screen.queryByTestId('headline-number')).toBeNull();
+    expect(headline.textContent).not.toContain(fmtPct(37));
+    expect(headline.textContent).not.toContain('37');
+  });
+
+  it('says changes this size are common when the chance is 1 in 2 or more', async () => {
+    const common = { ...cantTellAnswer, placebo: { share: 0.7, nWindows: 90 } };
+    await loadSampleAndCheck(async () => common);
+    expect(await screen.findByText(t('chance.common', { n: 90 }), { exact: false })).toBeTruthy();
+    expect(document.body.textContent).not.toContain(t('chance.line', { k: 1, n: 90 }));
   });
 
   it('shows a plain message when the analysis fails', async () => {
@@ -247,6 +271,27 @@ describe('worker client', () => {
     expect(made.length).toBe(3);
     expect(made[0].terminated && made[1].terminated).toBe(true);
     expect(made[2].terminated).toBe(false);
-    vi.unstubAllGlobals();
+  });
+});
+
+describe('series chart', () => {
+  it('keeps a negative (refund) day inside the viewBox', () => {
+    const days = [
+      { date: '2025-03-01', sales: 500 },
+      { date: '2025-03-02', sales: -120 },
+      { date: '2025-03-03', sales: 800 },
+    ];
+    const { container } = render(<SeriesChart days={days} title="chart" />);
+    const [, , , h] = container.querySelector('svg')!.getAttribute('viewBox')!.split(' ').map(Number);
+    const ys = container
+      .querySelector('polyline')!
+      .getAttribute('points')!
+      .split(' ')
+      .map((p) => Number(p.split(',')[1]));
+    expect(ys.length).toBe(3);
+    for (const y of ys) {
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y).toBeLessThanOrEqual(h);
+    }
   });
 });

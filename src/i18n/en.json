@@ -154,5 +154,6 @@
   "chart.band": "The shaded band marks the change, {start} to {end}.",
   "math.range": "90% range",
   "math.rangeValue": "{lo} to {hi}",
-  "answer.working": "Working it out..."
+  "answer.working": "Working it out...",
+  "chance.common": "Changes this size are common in random windows like yours (we tried {n})."
 }

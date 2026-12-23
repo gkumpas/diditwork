@@ -17,13 +17,15 @@ interface Props {
 const MARK = '\u0001';
 const CHART_DAYS_BEFORE = 56;
 const CHART_DAYS_AFTER = 28;
+/** At 1 in 2 or more often, "about 1 of k" reads oddly; say the size is common instead. */
+const COMMON_K = 2;
 
 /** The headline sentence, with the effect number in its own element when it may be shown. */
 function headlineParts(key: string, pct: string, lo: string, hi: string, showNumber: boolean): ComponentChildren {
   const text = tr(`headline.${key}`, { pct: MARK, lo, hi });
   const [before, after] = text.split(MARK);
   if (after === undefined) return text;
-  if (!showNumber) return before + pct + after;
+  if (!showNumber) return before + after; // never print a number the answer may not show
   return [before, <strong data-testid="headline-number">{pct}</strong>, after];
 }
 
@@ -50,7 +52,9 @@ function warningText(w: Warning): string {
 function chanceText(placebo: Answer['placebo']): string {
   if (placebo === null) return tr('chance.tooShort');
   if (placebo.share === 0) return tr('chance.none', { n: placebo.nWindows });
-  return tr('chance.line', { k: Math.round(1 / placebo.share), n: placebo.nWindows });
+  const k = Math.round(1 / placebo.share);
+  if (k <= COMMON_K) return tr('chance.common', { n: placebo.nWindows });
+  return tr('chance.line', { k, n: placebo.nWindows });
 }
 
 /** Step 3: the short answer, why the raw number misleads, how sure it is, what would help, and the math. */
@@ -76,6 +80,7 @@ export function AnswerView({ answer, change, data }: Props) {
         {heading}
         <p class="kicker">{t('answer.refusedTitle')}</p>
         {r ? <p data-testid="refusal">{t(`refusal.${r.reason}`, { have: r.have, need: r.need })}</p> : null}
+        {answer.suggestion ? <p data-testid="refusal-suggestion">{t(`suggestion.${answer.suggestion}`)}</p> : null}
       </div>
     );
   }

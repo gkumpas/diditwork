@@ -155,5 +155,6 @@
   "chart.band": "La franja sombreada marca el cambio, del {start} al {end}.",
   "math.range": "Rango de 90%",
   "math.rangeValue": "{lo} a {hi}",
-  "answer.working": "Calculando..."
+  "answer.working": "Calculando...",
+  "chance.common": "Cambios de este tamaño son comunes en períodos al azar como el suyo (probamos {n})."
 }
