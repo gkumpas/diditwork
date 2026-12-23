@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import en from '../../src/i18n/en.json';
 import es from '../../src/i18n/es.json';
+import reviewed from '../../docs/spanish-reviewed.json';
 import { t, setLang, getLang, detectLang, fmtPct, fmtPctAbs, fmtPoints, fmtDateList, fmtMoney, fmtDate } from '../../src/i18n/i18n';
 import { LABELS, HEADLINE_KEYS } from '../../src/answer/verdict';
 import { REFUSAL_REASONS, WARNING_KEYS } from '../../src/stats/checks';
@@ -55,6 +56,12 @@ describe('copy files', () => {
   it('record the Spanish review', () => {
     expect(esMap._status).toBe('reviewed by a fluent speaker, 2026-12-23');
   });
+  it('still have every key the fluent speaker reviewed', () => {
+    // The review sheet marks lines new or changed against this snapshot; a renamed key would hide a review.
+    const missing = Object.keys(reviewed).filter((k) => !(k in esMap));
+    expect(missing).toEqual([]);
+  });
+
   it('cover every key the code can produce', () => {
     const need = [
       ...HEADLINE_KEYS.map((k) => `headline.${k}`),
