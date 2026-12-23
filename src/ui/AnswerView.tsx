@@ -138,7 +138,12 @@ export function AnswerView({ answer, change, data, demo = null }: Props) {
         {t(`meaning.${head.key}`)}
       </p>
       {shown ? null : suggestion}
-      {raw ? <p class="raw">{t('answer.rawSays', { pct: fmtPct(raw.rawPct!) })}</p> : null}
+      {raw ? (
+        <div class="compare-row" data-testid="compare-row">
+          <p class="compare-cell">{t('answer.compareRaw', { pct: fmtPct(raw.rawPct!) })}</p>
+          <p class="compare-cell ours">{t('answer.compareOurs', { pct: fmtPct(est.effectPct) })}</p>
+        </div>
+      ) : null}
       <SeriesChart
         days={data.days}
         title={t('data.chartTitle')}

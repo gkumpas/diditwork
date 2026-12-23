@@ -1,8 +1,8 @@
 {
   "_status": "reviewed by a fluent speaker, 2026-12-23",
   "app.title": "¿Funcionó?",
-  "app.tagline": "Descubra si un cambio que hizo realmente ayudó a sus ventas. Es gratis, y sus datos se quedan en su computadora.",
-  "app.privacy": "Su archivo de ventas nunca sale de esta computadora.",
+  "app.tagline": "Descubra si un cambio que hizo realmente ayudó a sus ventas. Es gratis, y sus datos se quedan en su teléfono o computadora.",
+  "app.privacy": "Su archivo de ventas nunca sale de su teléfono o computadora.",
   "lang.en": "English",
   "lang.es": "Español",
   "lang.switch": "Idioma",
@@ -343,5 +343,7 @@
   "hero.why": "La hora feliz cae en días flojos de la semana, así que la comparación simple mezcla el cambio con los días que cubre. Nosotros quitamos primero los días de la semana, la época del año y el crecimiento del propio negocio.",
   "hero.cantTell": "Cuando sus ventas varían demasiado para saberlo, se lo decimos en vez de adivinar.",
   "hero.promises": "Gratis. En inglés y español. Sin cuenta. Sus ventas se quedan en su teléfono o computadora.",
-  "hero.try": "Abrir este ejemplo"
+  "hero.try": "Abrir este ejemplo",
+  "answer.compareRaw": "Un simple antes y después dice {pct}",
+  "answer.compareOurs": "Quitando días de la semana, época del año y crecimiento: {pct}"
 }

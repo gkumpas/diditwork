@@ -127,7 +127,9 @@ describe('the answer', () => {
     expect(headline.textContent).toContain(t('headline.probablyUp', { pct: fmtPct(e.effectPct) }));
     expect(headline.textContent).toContain(t('headline.range', { lo: fmtPct(e.lo90Pct), hi: fmtPct(e.hi90Pct) }));
     expect(screen.getByTestId('headline-number').textContent).toBe(fmtPct(e.effectPct));
-    expect(screen.getByText(t('answer.rawSays', { pct: fmtPct(a.breakdown!.rawPct!) }))).toBeTruthy();
+    const row = screen.getByTestId('compare-row');
+    expect(row.textContent).toContain(t('answer.compareRaw', { pct: fmtPct(a.breakdown!.rawPct!) }));
+    expect(row.textContent).toContain(t('answer.compareOurs', { pct: fmtPct(e.effectPct) }));
     expect(a.breakdown!.bullets).toContain('weekday');
     expect(screen.getByText(t('piece.weekday'))).toBeTruthy();
     const p = a.placebo!;
@@ -143,7 +145,7 @@ describe('the answer', () => {
     const headline = await screen.findByTestId('headline');
     expect(screen.queryByTestId('headline-number')).toBeNull();
     expect(headline.textContent).toBe(t('headline.cantTell', { lo: fmtPct(-9), hi: fmtPct(15) }));
-    expect(screen.queryByText(t('answer.rawSays', { pct: fmtPct(31) }))).toBeNull();
+    expect(screen.queryByTestId('compare-row')).toBeNull();
     expect(headline.textContent).not.toContain(t('headline.range', { lo: fmtPct(-9), hi: fmtPct(15) }));
     expect(headline.nextElementSibling?.textContent).toBe(t('meaning.cantTell'));
     expect(headline.nextElementSibling?.nextElementSibling?.textContent).toContain(t('suggestion.alternate'));
@@ -247,7 +249,7 @@ describe('final-review fixes', () => {
     await loadSampleAndCheck(async () => noRaw);
     await screen.findByTestId('headline');
     expect(document.body.textContent).not.toContain(t('answer.whyRawMisleads'));
-    expect(document.body.textContent).not.toContain(t('answer.rawSays', { pct: '' }).replace('.', '').trim());
+    expect(screen.queryByTestId('compare-row')).toBeNull();
     expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
   });
 
@@ -264,7 +266,7 @@ describe('final-review fixes', () => {
     await screen.findByTestId('headline');
     expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
     expect(Number.isFinite(a.breakdown!.rawPct)).toBe(true);
-    expect(screen.getByText(t('answer.rawSays', { pct: fmtPct(a.breakdown!.rawPct!) }))).toBeTruthy();
+    expect(screen.getByText(t('answer.compareRaw', { pct: fmtPct(a.breakdown!.rawPct!) }))).toBeTruthy();
   });
 
   it('lists the unexplained remainder when it is above 3 points, and not when it is below', async () => {

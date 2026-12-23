@@ -1,7 +1,7 @@
 {
   "app.title": "Did It Work?",
-  "app.tagline": "Find out if a change you made really helped your sales. Free, and your data stays on your computer.",
-  "app.privacy": "Your sales file never leaves this computer.",
+  "app.tagline": "Find out if a change you made really helped your sales. Free, and your data stays on your phone or computer.",
+  "app.privacy": "Your sales file never leaves your phone or computer.",
   "lang.en": "English",
   "lang.es": "Español",
   "lang.switch": "Language",
@@ -342,5 +342,7 @@
   "hero.why": "Happy hour runs on slow weekdays, so the plain comparison mixes the change up with which days it covers. We take out weekdays, the time of year and the shop's own growth first.",
   "hero.cantTell": "When your sales are too bumpy to tell, we say so instead of guessing.",
   "hero.promises": "Free. English and Spanish. No account. Your sales stay on your phone or computer.",
-  "hero.try": "Open this example"
+  "hero.try": "Open this example",
+  "answer.compareRaw": "A plain before-and-after says {pct}",
+  "answer.compareOurs": "After weekdays, season and growth: {pct}"
 }
