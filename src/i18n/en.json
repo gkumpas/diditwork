@@ -344,5 +344,15 @@
   "hero.promises": "Free. English and Spanish. No account. Your sales stay on your phone or computer.",
   "hero.try": "Open this example",
   "answer.compareRaw": "A plain before-and-after says {pct}",
-  "answer.compareOurs": "After weekdays, season and growth: {pct}"
+  "answer.compareOurs": "After weekdays, season and growth: {pct}",
+  "feedback.title": "Was this useful?",
+  "feedback.yes": "Yes",
+  "feedback.no": "No",
+  "feedback.confusing": "Confusing",
+  "feedback.comment": "Anything to add? (optional)",
+  "feedback.privacy": "This sends only your choice, your comment and which kind of answer you got. Never your sales. Please leave sales numbers out of the comment.",
+  "feedback.send": "Send",
+  "feedback.sent": "Thank you. Every reply is read.",
+  "feedback.failed": "We could not send that. Check your connection and try again.",
+  "btn.print": "Print or save as PDF"
 }

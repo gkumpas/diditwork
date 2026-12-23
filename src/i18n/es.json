@@ -345,5 +345,15 @@
   "hero.promises": "Gratis. En inglés y español. Sin cuenta. Sus ventas se quedan en su teléfono o computadora.",
   "hero.try": "Abrir este ejemplo",
   "answer.compareRaw": "Un simple antes y después dice {pct}",
-  "answer.compareOurs": "Quitando días de la semana, época del año y crecimiento: {pct}"
+  "answer.compareOurs": "Quitando días de la semana, época del año y crecimiento: {pct}",
+  "feedback.title": "¿Le sirvió?",
+  "feedback.yes": "Sí",
+  "feedback.no": "No",
+  "feedback.confusing": "No se entiende",
+  "feedback.comment": "¿Algo que agregar? (opcional)",
+  "feedback.privacy": "Esto envía solo su elección, su comentario y qué tipo de respuesta recibió. Nunca sus ventas. Por favor no ponga cifras de ventas en el comentario.",
+  "feedback.send": "Enviar",
+  "feedback.sent": "Gracias. Leemos cada respuesta.",
+  "feedback.failed": "No pudimos enviarlo. Revise su conexión e intente de nuevo.",
+  "btn.print": "Imprimir o guardar como PDF"
 }

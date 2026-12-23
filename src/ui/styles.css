@@ -1263,3 +1263,42 @@ details.try-shops > summary {
     grid-template-columns: 1fr;
   }
 }
+
+.feedback-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.feedback textarea {
+  width: 100%;
+  font: inherit;
+}
+
+/* Print or save as PDF: the answer card only */
+@media print {
+  .awning,
+  .top-actions,
+  .tabs,
+  .progress,
+  .compare,
+  main .card:not(.answer-card),
+  .no-print,
+  .answer-card button,
+  .answer-card details:not([open]) {
+    display: none !important;
+  }
+
+  body,
+  .app {
+    background: #fff;
+  }
+
+  .answer-card {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+}
+

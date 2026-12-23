@@ -10,6 +10,14 @@
   </head>
   <body>
     <div id="app"></div>
+    <!-- Netlify Forms reads this at deploy time; the app posts the same fields with fetch. -->
+    <form name="feedback" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="bot-field" />
+      <input name="choice" />
+      <input name="kind" />
+      <input name="lang" />
+      <textarea name="comment"></textarea>
+    </form>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

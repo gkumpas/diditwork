@@ -7,6 +7,7 @@ import { addDays } from '../data/parseDate';
 import { fmtDate, fmtPct, fmtPctAbs, fmtPoints, t as tr, useT } from '../i18n/i18n';
 import { changeName } from './ChangeForm';
 import { MathPanel } from './MathPanel';
+import { Feedback } from './Feedback';
 import { SeriesChart } from './SeriesChart';
 import { demoKey, type Demo } from './practice';
 
@@ -91,6 +92,7 @@ export function AnswerView({ answer, change, data, demo = null }: Props) {
         {r ? <p data-testid="refusal">{t(`refusal.${r.reason}`, { have: r.have, need: r.need })}</p> : null}
         {answer.suggestion ? <p data-testid="refusal-suggestion">{t(`suggestion.${answer.suggestion}`)}</p> : null}
         <p class="hint">{t('answer.refusedHelp')}</p>
+        <Feedback kind={r ? `refused.${r.reason}` : 'refused'} />
       </div>
     );
   }
@@ -171,7 +173,27 @@ export function AnswerView({ answer, change, data, demo = null }: Props) {
       <ReadingHelp />
       <MathPanel answer={answer} />
       <CopyAnswer text={plainAnswer(title, answer, change, data)} />
+      <PrintAnswer />
+      <Feedback kind={head.key} />
     </div>
+  );
+}
+
+/** The browser's own print dialog, which also saves as PDF; the print stylesheet keeps only the answer. */
+function PrintAnswer() {
+  const t = useT();
+  return (
+    <p class="no-print">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        onClick={() => {
+          window.print();
+        }}
+      >
+        {t('btn.print')}
+      </button>
+    </p>
   );
 }
 

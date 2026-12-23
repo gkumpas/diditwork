@@ -35,6 +35,11 @@ const FORBIDDEN = ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket'];
  */
 const PRELOAD_FETCH = /function \w\(\w\)\{if\(\w\.ep\)return;\w\.ep=!0;const \w=\w\(\w\);fetch\(\w\.href,\w\)\}/g;
 const MAIN_BUNDLE = /^assets\/index-[^/]*\.js$/;
+/**
+ * The one deliberate request: "Was this useful?" posts the choice to the site's own address
+ * ("/", where Netlify Forms stores it). Allowed once, and only in this exact same-origin form.
+ */
+const FEEDBACK_POST = /fetch\("\/",\{method:"POST",headers:\{"Content-Type":"application\/x-www-form-urlencoded"\}/g;
 
 /**
  * Network-call hits in one built file. In the main bundle, exactly one fetch( is allowed and only
@@ -47,6 +52,9 @@ export function networkHits(rel: string, body: string): string[] {
     const helpers = body.match(PRELOAD_FETCH) ?? [];
     if (helpers.length !== 1) hits.push(`${rel}: expected 1 Vite preload fetch, found ${helpers.length}`);
     scan = body.replace(PRELOAD_FETCH, '');
+    const posts = scan.match(FEEDBACK_POST) ?? [];
+    if (posts.length > 1) hits.push(`${rel}: expected at most 1 feedback post, found ${posts.length}`);
+    scan = scan.replace(FEEDBACK_POST, '');
   }
   for (const pat of FORBIDDEN) {
     if (!scan.includes(pat)) continue;
@@ -67,6 +75,12 @@ describe('networkHits', () => {
   it('fails a main bundle whose helper is missing or doubled', () => {
     expect(networkHits('assets/index-abc.js', 'fetch(u)')).toHaveLength(2);
     expect(networkHits('assets/index-abc.js', `${helper};${helper}`)).toHaveLength(1);
+  });
+  it('allows the one same-site feedback post, and no other address', () => {
+    const post = 'fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"}';
+    expect(networkHits('assets/index-abc.js', `${helper};${post},body:b})`)).toEqual([]);
+    const elsewhere = 'fetch("https://example.com/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"}';
+    expect(networkHits('assets/index-abc.js', `${helper};${elsewhere}`)).toEqual(['assets/index-abc.js: fetch(']);
   });
   it('fails a fetch( in any other file outside the allow-list', () => {
     expect(networkHits('assets/analysis.worker-x.js', 'fetch(u)')).toEqual(['assets/analysis.worker-x.js: fetch(']);
