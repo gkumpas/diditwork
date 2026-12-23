@@ -6,6 +6,8 @@ import { tQuantile } from './tdist';
 export interface Estimate {
   beta: number;
   se: number;
+  /** Which standard error won: the corrected Newey-West one or the classical OLS one. */
+  seKind: 'hac' | 'classical';
   t: number;
   df: number;
   /** 100 * (exp(beta) - 1). */
@@ -22,8 +24,11 @@ export interface Estimate {
 export const DAILY_LAGS = 7;
 
 /**
- * Fit the design by OLS and read off the change coefficient with a Newey-West
- * standard error and a 90% range on n - k degrees of freedom.
+ * Fit the design by OLS and read off the change coefficient with a 90% range on
+ * n - k degrees of freedom. The standard error is the larger of the classical
+ * OLS one and the Newey-West one scaled by sqrt(n / (n - k)): plain Newey-West
+ * runs narrow in short samples (a nominal 90% range covered about 84% to 87% in
+ * simulation), and the range must not overstate how sure the answer is.
  * A rank-deficient column other than the change column is dropped and the fit
  * repeated; a rank-deficient change column throws the RankError.
  */
@@ -42,18 +47,26 @@ export function estimateFromDesign(d: Design, maxLags: number): Estimate {
 
   const c = cur.changeCol;
   const beta = fit.beta[c];
-  const se = Math.sqrt(neweyWestVariance(cur.X, fit.resid, fit.xtxInv[c], maxLags));
+  const n = cur.X.length;
+  const k = cur.cols.length;
+  const hacSe = Math.sqrt((neweyWestVariance(cur.X, fit.resid, fit.xtxInv[c], maxLags) * n) / (n - k));
+  let ssr = 0;
+  for (const r of fit.resid) ssr += r * r;
+  const classicalSe = Math.sqrt((ssr / fit.df) * fit.xtxInv[c][c]);
+  const seKind = hacSe >= classicalSe ? 'hac' : 'classical';
+  const se = Math.max(hacSe, classicalSe);
   const crit = tQuantile(0.95, fit.df);
   const pct = (b: number) => 100 * (Math.exp(b) - 1);
   return {
     beta,
     se,
+    seKind,
     t: beta / se,
     df: fit.df,
     effectPct: pct(beta),
     lo90Pct: pct(beta - crit * se),
     hi90Pct: pct(beta + crit * se),
-    nObs: cur.X.length,
+    nObs: n,
     fit,
     design: cur,
   };

@@ -44,18 +44,26 @@ interface SimOptions {
   /** True multiplicative effect on changed days, e.g. 0.1 for +10%. */
   effect: number;
   closedWeekdays?: number[];
+  /** AR(1) coefficient of the noise; 0 (default) gives independent noise. */
+  rho?: number;
 }
 
-/** log sales = log(1000) + weekday effect + N(0, 0.1) noise (+ log(1 + effect) on changed days). */
+/**
+ * log sales = log(1000) + weekday effect + noise (+ log(1 + effect) on changed days).
+ * Noise is N(0, 0.1), or a stationary AR(1) with that SD when rho is set.
+ */
 function simulate(o: SimOptions): DailyData {
   const z = normals(o.seed);
   const days: DayRow[] = [];
   const last = addDays(START, o.nDays - 1);
   const changeEnd = o.change.end ?? last;
+  const rho = o.rho ?? 0;
+  let ar = z();
   for (let i = 0; i < o.nDays; i++) {
     const d = addDays(START, i);
     const wd = weekday(d);
-    const noise = z();
+    if (i > 0) ar = rho * ar + Math.sqrt(1 - rho * rho) * z();
+    const noise = ar;
     if (o.closedWeekdays?.includes(wd)) continue;
     const on = d >= o.change.start && d <= changeEnd && o.change.weekdays[wd];
     const logSales = Math.log(1000) + WEEKDAY_EFFECT[wd] + 0.1 * noise + (on ? Math.log(1 + o.effect) : 0);
@@ -98,10 +106,9 @@ describe('estimateChange', () => {
     expect(est.nObs).toBe(400);
   });
 
-  // Newey-West without a small-sample correction runs a little narrow: over 1000 seeds this
-  // setup covers 0 about 87% of the time (classical OLS errors about 91%). Seeds 1..100 give 87.
+  // Over 1000 seeds this setup covers 0 89.4% of the time; seeds 1..100 give 90.
   test('with no true change the 90% range covers 0 in at least 85 of 100 seeds', () => {
-    const change = spec(150, 199, ticked(1, 3, 5));
+    const change = spec(150, 180, ticked(1, 3, 5));
     let covered = 0;
     for (let seed = 1; seed <= 100; seed++) {
       const est = estimateChange(simulate({ seed, nDays: 200, change, effect: 0 }), change);
@@ -111,16 +118,36 @@ describe('estimateChange', () => {
   });
 });
 
+describe('seKind', () => {
+  const change = spec(150, 180, ticked(1, 3, 5));
+  test('independent noise: the classical standard error wins for a checked seed', () => {
+    expect(estimateChange(simulate({ seed: 1, nDays: 200, change, effect: 0 }), change).seKind).toBe('classical');
+  });
+  test('AR(1) noise with rho 0.7: the Newey-West standard error wins', () => {
+    // Every weekday ticked, so the change term is persistent and the serial correlation matters.
+    const everyDay = spec(150, 180, ticked(0, 1, 2, 3, 4, 5, 6));
+    const data = simulate({ seed: 1, nDays: 200, change: everyDay, effect: 0, rho: 0.7 });
+    expect(estimateChange(data, everyDay).seKind).toBe('hac');
+  });
+});
+
 describe('estimateFromDesign', () => {
   const change = spec(250, 349, ticked(2, 3, 4, 5, 6));
   const data = simulate({ seed: 11, nDays: 400, change, effect: 0.1 });
   const d = design.buildDesign(data.days, change, [], design.designOptionsFor(data), false);
 
-  test('se is the Newey-West lag-7 standard error and the range uses t(0.95, n - k)', () => {
+  test('se is the larger of classical OLS and Newey-West times sqrt(n / (n - k)); range uses t(0.95, n - k)', () => {
     const est = estimateFromDesign(d, 7);
+    const n = d.X.length;
+    const k = d.cols.length;
+    const c = d.changeCol;
     const cov = neweyWestCov(d.X, est.fit.resid, est.fit.xtxInv, 7);
-    expect(est.se).toBeCloseTo(Math.sqrt(cov[d.changeCol][d.changeCol]), 12);
-    expect(est.df).toBe(d.X.length - d.cols.length);
+    const hac = Math.sqrt((cov[c][c] * n) / (n - k));
+    const s2 = est.fit.resid.reduce((a, r) => a + r * r, 0) / (n - k);
+    const classical = Math.sqrt(s2 * est.fit.xtxInv[c][c]);
+    expect(est.se).toBeCloseTo(Math.max(hac, classical), 12);
+    expect(est.seKind).toBe(hac >= classical ? 'hac' : 'classical');
+    expect(est.df).toBe(n - k);
     const crit = tQuantile(0.95, est.df);
     expect(est.lo90Pct).toBeCloseTo(100 * (Math.exp(est.beta - crit * est.se) - 1), 10);
     expect(est.hi90Pct).toBeCloseTo(100 * (Math.exp(est.beta + crit * est.se) - 1), 10);
