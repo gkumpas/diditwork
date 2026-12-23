@@ -89,7 +89,7 @@
   "warning.gap": "There is a long stretch with no sales from {start} to {end}. We treated it as a gap in your data.",
   "warning.seasonalCaveat": "You have less than a year of data, so we cannot fully separate the change from the time of year. About {monthsMore} more months would help.",
   "warning.seasonalCap": "The change ran during the holiday shopping season and you have less than a year of data, so we lowered how sure we are. About {monthsMore} more months would help.",
-  "warning.bounce": "Sales were already about {pctBelow}% lower than usual in the weeks before the change. Part of the rise may just be sales coming back to normal.",
+  "warning.bounce": "In the 4 weeks before the change, sales were about {pctBelow} compared with usual. Part of any rise may just be sales coming back to normal.",
   "warning.overlap": "\"{event}\" took up more than half of the time of your change, so the two are hard to tell apart.",
   "warning.outliers": "{n} days had sales far from normal ({dates}).",
   "warning.outliersChange": "Leaving those days out changes the short answer.",
@@ -144,5 +144,15 @@
   "holiday.christmasEve": "Christmas Eve",
   "holiday.valentines": "Valentine's Day",
   "holiday.mothersDay": "Mother's Day",
-  "piece.other": "Other things we could not name"
+  "piece.other": "Other things we could not name",
+  "form.errorLabel": "Please write a few words about what you changed.",
+  "form.errorStart": "Please enter the date the change started.",
+  "form.errorEnd": "Please enter the date the change ended, or tick \"Still going\".",
+  "form.errorDays": "Please tick at least one day.",
+  "form.errorEvent": "Please give each event a name, a start date and an end date, with the end on or after the start.",
+  "chart.summary": "Daily sales from {first} to {last}, between {min} and {max} a day.",
+  "chart.band": "The shaded band marks the change, {start} to {end}.",
+  "math.range": "90% range",
+  "math.rangeValue": "{lo} to {hi}",
+  "answer.working": "Working it out..."
 }

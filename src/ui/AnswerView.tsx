@@ -1,0 +1,149 @@
+import type { ComponentChildren } from 'preact';
+import type { ChangeSpec, DailyData } from '../types';
+import type { Answer } from '../answer/analyze';
+import type { Warning } from '../stats/checks';
+import { addDays } from '../data/parseDate';
+import { fmtDate, fmtPct, t as tr, useT } from '../i18n/i18n';
+import { changeName } from './ChangeForm';
+import { MathPanel } from './MathPanel';
+import { SeriesChart } from './SeriesChart';
+
+interface Props {
+  answer: Answer;
+  change: ChangeSpec;
+  data: DailyData;
+}
+
+const MARK = '\u0001';
+const CHART_DAYS_BEFORE = 56;
+const CHART_DAYS_AFTER = 28;
+
+/** The headline sentence, with the effect number in its own element when it may be shown. */
+function headlineParts(key: string, pct: string, lo: string, hi: string, showNumber: boolean): ComponentChildren {
+  const text = tr(`headline.${key}`, { pct: MARK, lo, hi });
+  const [before, after] = text.split(MARK);
+  if (after === undefined) return text;
+  if (!showNumber) return before + pct + after;
+  return [before, <strong data-testid="headline-number">{pct}</strong>, after];
+}
+
+function warningText(w: Warning): string {
+  switch (w.key) {
+    case 'gap':
+      return tr('warning.gap', { start: fmtDate(w.start), end: fmtDate(w.end) });
+    case 'seasonalCaveat':
+    case 'seasonalCap':
+      return tr(`warning.${w.key}`, { monthsMore: w.monthsMore });
+    case 'bounce':
+      return tr('warning.bounce', { pctBelow: fmtPct(-w.pctBelow) });
+    case 'overlap':
+      return tr('warning.overlap', { event: w.event });
+    case 'outliers':
+      return (
+        tr('warning.outliers', { n: w.dates.length, dates: w.dates.map(fmtDate).join(', ') }) +
+        ' ' +
+        tr(w.changesHeadline ? 'warning.outliersChange' : 'warning.outliersSame')
+      );
+  }
+}
+
+function chanceText(placebo: Answer['placebo']): string {
+  if (placebo === null) return tr('chance.tooShort');
+  if (placebo.share === 0) return tr('chance.none', { n: placebo.nWindows });
+  return tr('chance.line', { k: Math.round(1 / placebo.share), n: placebo.nWindows });
+}
+
+/** Step 3: the short answer, why the raw number misleads, how sure it is, what would help, and the math. */
+export function AnswerView({ answer, change, data }: Props) {
+  const t = useT();
+  const name = changeName(change.label);
+  const title =
+    change.end === null
+      ? t('answer.title', { change: name })
+      : t('answer.titleDates', { change: name, start: fmtDate(change.start), end: fmtDate(change.end) });
+  const heading = (
+    <h3 class="answer-title" data-testid="answer-title">
+      {title}
+    </h3>
+  );
+
+  const est = answer.estimate;
+  const head = answer.headline;
+  if (answer.status === 'refused' || !est || !head || !answer.label) {
+    const r = answer.refusal;
+    return (
+      <div class="answer">
+        {heading}
+        <p class="kicker">{t('answer.refusedTitle')}</p>
+        {r ? <p data-testid="refusal">{t(`refusal.${r.reason}`, { have: r.have, need: r.need })}</p> : null}
+      </div>
+    );
+  }
+
+  const pct = fmtPct(est.effectPct);
+  const lo = fmtPct(est.lo90Pct);
+  const hi = fmtPct(est.hi90Pct);
+  const shown = head.showNumber;
+  const bd = answer.breakdown;
+  const end = change.end ?? data.last;
+
+  const suggestion = (
+    <section class="answer-part">
+      <h4>{t('answer.whatClearer')}</h4>
+      <p>{t(`suggestion.${answer.suggestion}`)}</p>
+    </section>
+  );
+
+  const why =
+    shown && bd && (bd.bullets.length || bd.lastYear) ? (
+      <section class="answer-part">
+        <h4>{t('answer.whyRawMisleads')}</h4>
+        <ul>
+          {bd.bullets.map((k) => (
+            <li key={k}>{t(`piece.${k}`)}</li>
+          ))}
+          {bd.lastYear ? <li>{t('answer.lastYear', { pct: fmtPct(bd.lastYear.pct) })}</li> : null}
+        </ul>
+      </section>
+    ) : null;
+
+  return (
+    <div class="answer">
+      {heading}
+      <p class="kicker">{t('answer.short')}</p>
+      <p class="headline" data-testid="headline">
+        {headlineParts(head.key, pct, lo, hi, shown)}
+        {shown && head.key !== 'littleOrNone' ? ' ' + t('headline.range', { lo, hi }) : null}
+      </p>
+      {shown ? null : suggestion}
+      {shown && bd ? <p class="raw">{t('answer.rawSays', { pct: fmtPct(bd.rawPct) })}</p> : null}
+      <SeriesChart
+        days={data.days}
+        title={t('data.chartTitle')}
+        from={maxDate(data.first, addDays(change.start, -CHART_DAYS_BEFORE))}
+        to={minDate(data.last, addDays(end, CHART_DAYS_AFTER))}
+        band={{ start: change.start, end }}
+      />
+      {why}
+      <section class="answer-part">
+        <h4>{t('answer.howSure')}</h4>
+        <p>
+          <strong class={`label label-${answer.label}`}>{t(`label.${answer.label}`)}</strong>
+          {' ' + chanceText(answer.placebo)}
+        </p>
+        {answer.warnings.length ? (
+          <ul class="warnings">
+            {answer.warnings.map((w, i) => (
+              <li key={i}>{warningText(w)}</li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
+      {shown ? suggestion : null}
+      <MathPanel answer={answer} />
+    </div>
+  );
+}
+
+const maxDate = (a: string, b: string) => (a < b ? b : a);
+const minDate = (a: string, b: string) => (a < b ? a : b);

@@ -9,16 +9,27 @@ function getWorker(): Worker {
   return worker;
 }
 
+/** Stop a worker that failed and forget it, so the next request starts a fresh one. */
+function discard(w: Worker): void {
+  w.terminate();
+  if (worker === w) worker = null;
+}
+
 function post(data: DailyData, change: ChangeSpec): Promise<Answer> {
   return new Promise((resolve, reject) => {
     const w = getWorker();
+    const fail = (message: string) => {
+      discard(w);
+      reject(new Error(message));
+    };
     w.onmessage = (e: MessageEvent<Answer | { error: string }>) => {
-      if ('error' in e.data) reject(new Error(e.data.error));
+      if ('error' in e.data) fail(e.data.error);
       else resolve(e.data);
     };
+    w.onmessageerror = () => fail('Analysis result could not be read');
     w.onerror = (e) => {
       e.preventDefault();
-      reject(new Error(e.message || 'Analysis worker failed'));
+      fail(e.message || 'Analysis worker failed');
     };
     w.postMessage({ data, change });
   });

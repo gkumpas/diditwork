@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     maxWorkers: 2,
     minWorkers: 1,
-    // Default is node. UI tests opt in with a "// @vitest-environment jsdom" docblock.
+    // Default is node. UI tests opt in with a "// @vitest-environment happy-dom" docblock (jsdom hangs on this machine).
     environment: 'node',
   },
 });
