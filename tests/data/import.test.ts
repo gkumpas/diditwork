@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { parseCsv, parseXlsx } from '../../src/data/parseFile';
-import { guessColumns, parseMoney } from '../../src/data/guessColumns';
+import { daysAcross, guessColumns, parseMoney, voidColumn } from '../../src/data/guessColumns';
 import { toDaily } from '../../src/data/toDaily';
 
 const fx = (n: string) => new URL(`../fixtures/${n}`, import.meta.url);
@@ -103,5 +103,56 @@ describe('import', () => {
     expect(d.last).toBe('2025-03-11');
     expect(d.days[0]).toEqual({ date: '2025-03-08', sales: 150.5 });
     expect(d.closed).toEqual(['2025-03-10']);
+  });
+});
+
+describe('POS layouts (assumed from help pages, not yet real files)', () => {
+  const pickNames = (csv: string) => {
+    const t = parseCsv(csv);
+    const g = guessColumns(t)!;
+    return [t.headers[g.date], t.headers[g.sales]];
+  };
+
+  test('title lines above the header are skipped', () => {
+    const t = parseCsv('Sales report\nJun 1 2025 - May 31 2026\n\nDate,Net Sales\n2025-06-03,512.40\n2025-06-04,498.00\nTotal,1010.40\n');
+    expect(t.headers).toEqual(['Date', 'Net Sales']);
+    expect(t.rows.length).toBe(3);
+    expect(toDaily(t, guessColumns(t)!).days).toEqual([
+      { date: '2025-06-03', sales: 512.4 },
+      { date: '2025-06-04', sales: 498 },
+    ]);
+  });
+
+  test('a file whose first row is already the header is left alone', () => {
+    expect(parseCsv('Date,Sales\n2025-06-03,1\n').headers).toEqual(['Date', 'Sales']);
+  });
+
+  test('Square transactions: Date and Net Sales, not Net Total or Gift Card Sales', () => {
+    expect(pickNames(
+      'Date,Time,Time Zone,Gross Sales,Discounts,Service Charges,Net Sales,Gift Card Sales,Tax,Tip,Partial Refunds,Total Collected,Fees,Net Total\n' +
+      '2025-06-03,15:01:05,Pacific Time,$12.50,$0.00,$0.00,$12.50,$0.00,$1.19,$2.00,$0.00,$15.69,-$0.47,$15.22\n',
+    )).toEqual(['Date', 'Net Sales']);
+  });
+
+  test('Toast orders: Opened and Amount (not Total, which has tax and tip); voided orders skipped', () => {
+    const csv = 'Order Id,Opened,Amount,Tax,Tip,Total,Voided\n1,06/03/2025 12:01:05,12.50,1.19,2.00,15.69,False\n2,06/03/2025 12:30:00,8.00,0.76,0.00,8.76,True\n';
+    expect(pickNames(csv)).toEqual(['Opened', 'Amount']);
+    const t = parseCsv(csv);
+    expect(voidColumn(t.headers)).toBe(6);
+    expect(toDaily(t, guessColumns(t)!).days).toEqual([{ date: '2025-06-03', sales: 12.5 }]);
+  });
+
+  test('Epos Now tax summary: DateTime and Nett', () => {
+    expect(pickNames('DateTime,Nett,VAT,Gross\n12/23/2025 00:00,1200.00,90.00,1290.00\n')).toEqual(['DateTime', 'Nett']);
+  });
+
+  test('Shopify sales over time: Day and Net sales', () => {
+    expect(pickNames('Day,Orders,Gross sales,Discounts,Returns,Net sales,Taxes,Total sales\n2025-06-03,4,100,0,0,100,8,108\n')).toEqual(['Day', 'Net sales']);
+  });
+
+  test('days laid out across columns are recognised', () => {
+    const t = parseCsv('Metric,2025-06-01,2025-06-02,2025-06-03,2025-06-04,2025-06-05,2025-06-06,2025-06-07\nNet sales,1,2,3,4,5,6,7\n');
+    expect(daysAcross(t)).toBe(true);
+    expect(daysAcross(parseCsv('Date,Sales\n2025-06-01,1\n'))).toBe(false);
   });
 });

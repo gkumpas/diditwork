@@ -1,11 +1,13 @@
 import type { DailyData, ISODate } from '../types';
 import type { RawTable } from './parseFile';
 import { parseDate, addDays, daysBetween } from './parseDate';
-import { parseMoney } from './guessColumns';
+import { isVoided, parseMoney, voidColumn } from './guessColumns';
 
 export function toDaily(t: RawTable, cols: { date: number; sales: number }): DailyData {
   const totals = new Map<ISODate, number>();
+  const voided = voidColumn(t.headers);
   for (const row of t.rows) {
+    if (voided >= 0 && isVoided(row[voided])) continue;
     const d = row[cols.date];
     if (d == null) continue;
     const date = parseDate(d);

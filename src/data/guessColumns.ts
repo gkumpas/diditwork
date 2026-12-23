@@ -1,9 +1,11 @@
 import type { RawTable } from './parseFile';
 import { parseDate } from './parseDate';
 
-const DATE_WORDS = ['date', 'day', 'fecha', 'dia'];
-// Most preferred first; net beats gross.
-const SALES_WORDS = ['net sales', 'net', 'total sales', 'sales', 'total', 'ventas netas', 'ventas'];
+// "opened" is Toast's order time, "created" Shopify's, "datetime" Epos Now's.
+const DATE_WORDS = ['date', 'day', 'fecha', 'dia', 'opened', 'created', 'datetime'];
+// Most preferred first; net beats gross. "nett" is Epos Now's spelling. "amount" (before tax and tip in
+// order exports) ranks above "total", which in those files includes tax and tip.
+const SALES_WORDS = ['net sales', 'net', 'nett', 'total sales', 'sales', 'amount', 'total', 'ventas netas', 'ventas'];
 
 function norm(h: string): string {
   return h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -62,4 +64,19 @@ export function guessColumns(t: RawTable): { date: number; sales: number } | nul
   const sales = pick(t, SALES_WORDS, v => parseMoney(v) !== null, date);
   if (sales < 0) return null;
   return { date, sales };
+}
+
+/** Index of a "Voided" / "Void" column (order exports mark cancelled orders there), or -1. */
+export function voidColumn(headers: string[]): number {
+  return headers.findIndex((h) => ['voided', 'void'].includes(norm(h)));
+}
+
+/** True for a value that marks a row as voided. */
+export function isVoided(v: string | number | null | undefined): boolean {
+  return v != null && /^(true|yes|y|1)$/i.test(String(v).trim());
+}
+
+/** True when the days run across the header row (a summary laid out sideways), not down the rows. */
+export function daysAcross(t: RawTable): boolean {
+  return t.headers.filter((h) => h && parseDate(h) !== null).length >= 7;
 }
