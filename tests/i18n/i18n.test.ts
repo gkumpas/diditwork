@@ -52,8 +52,8 @@ describe('copy files', () => {
   it('contain no em dash', () => {
     for (const m of [enMap, esMap]) for (const v of Object.values(m)) expect(v.includes('\u2014')).toBe(false);
   });
-  it('mark Spanish as a draft', () => {
-    expect(esMap._status).toBe('draft, needs fluent review');
+  it('record the Spanish review', () => {
+    expect(esMap._status).toBe('reviewed by a fluent speaker, 2026-12-23');
   });
   it('cover every key the code can produce', () => {
     const need = [

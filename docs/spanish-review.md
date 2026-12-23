@@ -1,10 +1,10 @@
 # Spanish review sheet
 
-Note for GK: send this to a fluent reviewer; the Spanish ships only after that review.
+Status: reviewed by a fluent speaker, 2026-12-23. Any Spanish added or changed after that date needs a fresh check before it ships.
 
 Generated from `src/i18n/en.json` and `src/i18n/es.json` by `node tools/spanish_review.mjs`. Do not edit by hand.
 
-| English | Spanish draft | Key |
+| English | Spanish | Key |
 | --- | --- | --- |
 | Did It Work? | ¿Funcionó? | `app.title` |
 | Find out if a change you made really helped your sales. Free, and your data stays on your computer. | Descubra si un cambio que hizo realmente ayudó a sus ventas. Es gratis, y sus datos se quedan en su computadora. | `app.tagline` |

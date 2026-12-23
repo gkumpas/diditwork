@@ -9,7 +9,7 @@ A static, browser-only web app that tells small shop owners whether a change
 - Test: `npx vitest run` runs the whole suite. Vitest is set to at most 2 workers because this Mac has 16 GB of memory; check that no other test run is going first (`pgrep -fl "[v]itest|[n]ode.*--test"`). While working, run only the files you touch, for example `npx vitest run tests/build.test.ts`.
 - Build: `npm run build` type-checks and writes `dist/`, including the service worker (`sw.js`) that makes the app work offline. `tests/build.test.ts` checks that output and is skipped when `dist/` is missing.
 - Practice files: `node tools/make_practice.mjs` rebuilds the four made-up shop files in `src/practice/files/` (the same bytes every run). The app opens them in one click (loaded on demand, kept out of the offline install) and the Guide offers them as downloads; `src/ui/practice.ts` lists what to enter for each and the answer to expect, and `tests/practice/practice.test.ts` checks that each file really gives that answer. If you change the analysis and that test fails, update the Guide copy, not just the test.
-- Spanish review sheet: `node tools/spanish_review.mjs` regenerates `docs/spanish-review.md`. The Spanish ships only after a fluent reviewer has checked it.
+- Spanish review sheet: `node tools/spanish_review.mjs` regenerates `docs/spanish-review.md`. A fluent speaker checked all of the Spanish on 2026-12-23; new or changed Spanish needs a fresh check before it ships.
 
 ## Hosting
 
