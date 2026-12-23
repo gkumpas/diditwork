@@ -1,37 +1,75 @@
 /*
- * Did It Work? visual system.
- * Subject: neighborhood shops (taquerias, bakeries, flower stalls). The one bold element is the
- * striped awning across the top; everything else stays quiet so the answer reads first.
- * System fonts only: the app promises no outside requests, so no web fonts.
+ * Did It Work? visual system, matched to gkumpas.com: its light and dark palettes (following the
+ * visitor's system setting, as the site does), teal accent, navy pill tags and serif headings.
+ * The one bold element is the striped awning across the top, in the site's colors.
+ * System fonts only: the app promises no outside requests, so the site's serif is named first
+ * and Georgia stands in where it is not installed.
  * Mobile first: one column, readable at 375 px, tap targets at least 44 px, no horizontal scroll.
  */
 :root {
-  --ink: #15233f; /* deep navy, the shop's ledger ink */
-  --muted: #55627a;
-  --line: #d3dbe4;
+  color-scheme: light dark;
+  /* gkumpas.com light */
+  --ink: #1d1d1f;
+  --ink-2: #424245;
+  --muted: #6e6e73;
+  --line: #e1e5ea;
+  --line-strong: #c9d1d8;
   --paper: #ffffff;
-  --page: #f3f6f8; /* cool paper, not cream */
-  --accent: #0e6b5c; /* awning green: actions and data lines */
-  --accent-soft: #e3f1ee;
+  --page: #f8f9fb;
+  --well: #f1f3f6; /* drop zone, practice cards, tab track */
+  --accent: #0d7a6e; /* site teal */
+  --accent-hover: #0a655b;
+  --accent-soft: rgba(13, 122, 110, 0.1);
   --accent-ink: #ffffff;
-  --sun: #f4b63f; /* marigold: marks the change period */
-  --band: rgba(244, 182, 63, 0.32);
-  --error: #a4161a;
-  --sure: #1b7f3b;
+  --navy: #1f2a44; /* site tags */
+  --navy-soft: rgba(31, 42, 68, 0.07);
+  --band: rgba(31, 42, 68, 0.12); /* marks the change period behind the teal line */
+  --error: #b42318;
+  --sure: #0d7a6e;
+  --sure-soft: rgba(13, 122, 110, 0.12);
   --moderate: #8a5a00;
-  --cant: #55627a;
-  --radius-lg: 18px;
+  --moderate-soft: #f6eedc;
+  --cant: #6e6e73;
+  --cant-soft: #eef0f3;
+  --radius-lg: 16px;
   --radius: 10px;
-  --shadow: 0 1px 0 rgba(21, 35, 63, 0.05), 0 10px 28px -18px rgba(21, 35, 63, 0.35);
-  /* Rounded faces that ship with the system and have a bold weight: Safari's ui-rounded, then Arial Rounded on Macs. */
-  --font-sign: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Arial Rounded MT', Quicksand, Comfortaa,
-    Manjari, Calibri, system-ui, sans-serif;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --shadow: 0 1px 0 rgba(29, 29, 31, 0.04), 0 10px 28px -20px rgba(31, 42, 68, 0.35);
+  --font-serif: 'Source Serif 4', 'Source Serif Pro', Lora, Literata, Georgia, serif;
+  font-family: -apple-system, system-ui, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
   font-size: 17px;
   line-height: 1.55;
   color: var(--ink);
   background: var(--page);
   -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* gkumpas.com dark */
+  :root {
+    --ink: #e8ebef;
+    --ink-2: #c3c4c7;
+    --muted: #979ca3;
+    --line: #2c2c2e;
+    --line-strong: #3a3a3d;
+    --paper: #1c1c1e;
+    --page: #161617;
+    --well: #232326;
+    --accent: #5cc6b6;
+    --accent-hover: #7bd3c6;
+    --accent-soft: rgba(92, 198, 182, 0.14);
+    --accent-ink: #161617;
+    --navy: #34405e;
+    --navy-soft: rgba(110, 130, 180, 0.12);
+    --band: rgba(120, 140, 200, 0.22);
+    --error: #ff7b72;
+    --sure: #5cc6b6;
+    --sure-soft: rgba(92, 198, 182, 0.14);
+    --moderate: #f2c14e;
+    --moderate-soft: rgba(242, 193, 78, 0.14);
+    --cant: #979ca3;
+    --cant-soft: #2a2a2d;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 28px -20px rgba(0, 0, 0, 0.8);
+  }
 }
 
 *,
@@ -55,26 +93,27 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-sign);
-  letter-spacing: -0.01em;
+  font-family: var(--font-serif);
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums;
   line-height: 1.2;
 }
 
 h1 {
-  font-size: 1.75rem;
-  font-weight: 800;
+  font-size: 1.9rem;
+  font-weight: 500;
   margin: 0;
 }
 
 h2 {
-  font-size: 1.3rem;
-  font-weight: 700;
+  font-size: 1.35rem;
+  font-weight: 600;
   margin: 0 0 0.75rem;
 }
 
 h3 {
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-size: 1.12rem;
+  font-weight: 600;
   margin: 0 0 0.4rem;
 }
 
@@ -98,9 +137,9 @@ p {
   margin: 0 -0.75rem 1rem;
   background:
     radial-gradient(circle at 14px 0, var(--accent) 13.5px, transparent 14px) 0 16px / 56px 14px repeat-x,
-    radial-gradient(circle at 14px 0, var(--paper) 13.5px, transparent 14px) 28px 16px / 56px 14px repeat-x,
-    repeating-linear-gradient(90deg, var(--accent) 0 28px, var(--paper) 28px 56px) 0 0 / 100% 16px no-repeat;
-  filter: drop-shadow(0 2px 1.5px rgba(21, 35, 63, 0.18));
+    radial-gradient(circle at 14px 0, var(--navy) 13.5px, transparent 14px) 28px 16px / 56px 14px repeat-x,
+    repeating-linear-gradient(90deg, var(--accent) 0 28px, var(--navy) 28px 56px) 0 0 / 100% 16px no-repeat;
+  filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.18));
 }
 
 .top-row {
@@ -159,7 +198,7 @@ p {
 
 .answer-card {
   border: 2px solid var(--accent);
-  box-shadow: 0 16px 36px -22px rgba(14, 107, 92, 0.6);
+  box-shadow: 0 16px 36px -24px var(--accent);
 }
 
 .answer-card h2:focus {
@@ -195,11 +234,10 @@ select {
   width: 100%;
   font-weight: 700;
   margin-top: 1rem;
-  box-shadow: 0 2px 0 #0a4f44;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #0b5a4d;
+  background: var(--accent-hover);
 }
 
 .btn-primary:disabled {
@@ -262,17 +300,17 @@ select {
 }
 
 :focus-visible {
-  outline: 3px solid var(--sun);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
 /* Step 1 */
 .drop {
-  border: 2px dashed #b9c6d3;
+  border: 2px dashed var(--line-strong);
   border-radius: var(--radius-lg);
   padding: 1.5rem 1rem;
   text-align: center;
-  background: #f8fafb;
+  background: var(--well);
   transition: background-color 0.15s, border-color 0.15s;
 }
 
@@ -303,7 +341,7 @@ select {
 }
 
 .file-btn:focus-within {
-  outline: 3px solid var(--sun);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -330,7 +368,7 @@ select {
 .field select {
   width: 100%;
   padding: 0.45rem 0.6rem;
-  border: 1px solid #b9c6d3;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
@@ -339,6 +377,13 @@ select {
 .field input:focus-visible,
 .field select:focus-visible {
   border-color: var(--accent);
+}
+
+.field input:disabled {
+  background: var(--well);
+  color: var(--muted);
+  border-style: dashed;
+  cursor: not-allowed;
 }
 
 .row {
@@ -386,7 +431,7 @@ legend {
 }
 
 .event {
-  border-left: 3px solid var(--sun);
+  border-left: 3px solid var(--navy);
   padding-left: 0.75rem;
   margin: 0.75rem 0;
 }
@@ -445,9 +490,10 @@ ul.error {
 }
 
 .headline {
-  font-family: var(--font-sign);
-  font-size: 1.35rem;
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums;
+  font-size: 1.4rem;
+  font-weight: 600;
   line-height: 1.3;
   margin: 0.25rem 0 0.5rem;
 }
@@ -473,18 +519,18 @@ ul.error {
   display: inline-block;
   font-weight: 700;
   padding: 0.05rem 0.6rem;
-  border-radius: 999px;
-  background: #eef1f5;
+  border-radius: 980px;
+  background: var(--cant-soft);
 }
 
 .label-fairlySure {
   color: var(--sure);
-  background: #e4f3e8;
+  background: var(--sure-soft);
 }
 
 .label-moderately {
   color: var(--moderate);
-  background: #fbf0d9;
+  background: var(--moderate-soft);
 }
 
 .label-cantTell {
@@ -537,7 +583,7 @@ ul.error {
   gap: 0.25rem;
   margin: 1rem 0;
   padding: 0.25rem;
-  background: #e6ecf1;
+  background: var(--well);
   border-radius: calc(var(--radius) + 4px);
 }
 
@@ -554,7 +600,7 @@ ul.error {
 .tabs button[aria-selected='true'] {
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 1px 3px rgba(21, 35, 63, 0.18);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
 }
 
 .week-chart svg {
@@ -618,8 +664,8 @@ ul.error {
   border-radius: 50%;
   background: var(--accent);
   color: var(--accent-ink);
-  font-family: var(--font-sign);
-  font-weight: 800;
+  font-family: var(--font-serif);
+  font-weight: 600;
 }
 
 .steps-item:not(:last-child)::after {
@@ -638,8 +684,8 @@ ul.error {
 
 .tip {
   font-size: 0.95rem;
-  background: #fdf5e2;
-  border-left: 3px solid var(--sun);
+  background: var(--navy-soft);
+  border-left: 3px solid var(--navy);
   padding: 0.4rem 0.7rem;
   border-radius: 0 var(--radius) var(--radius) 0;
 }
@@ -654,7 +700,7 @@ ul.error {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1rem;
-  background: #fafcfd;
+  background: var(--well);
 }
 
 .practice-head {
@@ -670,8 +716,11 @@ ul.error {
 }
 
 .file-kind {
-  font-size: 0.85rem;
-  color: var(--muted);
+  font-size: 0.8rem;
+  color: var(--page);
+  background: var(--navy);
+  border-radius: 980px;
+  padding: 0.05rem 0.6rem;
 }
 
 .download {
@@ -691,6 +740,270 @@ ul.error {
   margin-bottom: 0;
 }
 
+/* Hand-holding: step intros, callouts, practice shops, progress, answer help */
+.step-intro {
+  color: var(--ink-2);
+  margin-top: -0.25rem;
+}
+
+.callout {
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 0.6rem 0.85rem;
+  color: var(--ink);
+}
+
+.drop-hint {
+  margin: 0.75rem auto 0;
+  max-width: 30rem;
+}
+
+.try-shops {
+  margin-top: 1rem;
+}
+
+.try-title {
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+details.try-shops > summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.shop-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+.shop-chip {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  text-align: left;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.shop-chip:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.shop-chip[aria-pressed='true'] {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.shop-chip:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.shop-name {
+  font-weight: 700;
+}
+
+.shop-short {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.working {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.progress {
+  margin: 1rem 0 0.25rem;
+}
+
+.progress ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.progress button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-bottom: 3px solid var(--line-strong);
+  background: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.progress button:disabled {
+  cursor: default;
+}
+
+.progress-dot {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  font-size: 0.85rem;
+}
+
+.progress-current button {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.progress-current .progress-dot,
+.progress-done .progress-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.progress-done button {
+  color: var(--ink-2);
+  border-bottom-color: var(--accent);
+}
+
+.submit-hint {
+  margin-top: 1.25rem;
+}
+
+.meaning {
+  background: var(--well);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.85rem;
+  color: var(--ink);
+}
+
+.reveal {
+  border: 1px dashed var(--navy);
+  border-radius: var(--radius);
+  padding: 0.75rem 0.9rem;
+  background: var(--navy-soft);
+}
+
+.reveal h4 {
+  margin-top: 0;
+}
+
+.reveal-ok,
+.reveal-miss {
+  font-weight: 600;
+  margin-bottom: 0;
+}
+
+.reveal-ok {
+  color: var(--sure);
+}
+
+.reveal-miss {
+  color: var(--moderate);
+}
+
+.explain {
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+}
+
+.explain summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.explain dl {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.explain-item {
+  padding: 0.5rem 0;
+  border-bottom: 1px dotted var(--line);
+}
+
+.explain dt {
+  font-weight: 700;
+}
+
+.explain dd {
+  margin: 0.15rem 0 0;
+  color: var(--ink-2);
+}
+
+.copy-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1rem;
+}
+
+.copy-status {
+  color: var(--sure);
+  font-weight: 600;
+}
+
+.copy-answer .field {
+  flex-basis: 100%;
+}
+
+.copy-answer textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+}
+
+.practice-actions .btn-primary {
+  margin-top: 0;
+}
+
+.questions {
+  margin: 0.25rem 0;
+  padding-left: 1.2rem;
+}
+
 @media (min-width: 40rem) {
   .app {
     padding: 0 1rem 3rem;
@@ -706,6 +1019,10 @@ ul.error {
 
   .weekdays {
     grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .shop-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .btn-primary {

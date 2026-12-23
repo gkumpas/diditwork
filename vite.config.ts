@@ -3,6 +3,16 @@ import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // Practice shop files (src/practice/files) are imported as raw text, inline data or download URLs.
+  assetsInclude: ["**/*.xlsx", "**/*.csv"],
+  build: {
+    rollupOptions: {
+      output: {
+        chunkFileNames: (chunk) =>
+          chunk.facadeModuleId?.includes('/src/practice/files/') ? 'assets/practice-[name]-[hash].js' : 'assets/[name]-[hash].js',
+      },
+    },
+  },
   plugins: [
     preact(),
     VitePWA({
@@ -11,6 +21,8 @@ export default defineConfig({
       includeAssets: ['icon.svg'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,wasm,svg,png,ico,webmanifest}'],
+        // Practice shop data loads only when someone opens a shop; keep it out of the install.
+        globIgnores: ['**/assets/practice-*'],
         navigateFallback: 'index.html',
       },
       manifest: {

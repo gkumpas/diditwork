@@ -1,11 +1,13 @@
 import { useState } from 'preact/hooks';
 import type { ChangeSpec, DatedEvent } from '../types';
 import { t as tr, useT } from '../i18n/i18n';
-import { samplePromo } from '../sample/bakery';
+import { isCopyKey } from './practice';
 
 interface Props {
-  /** Prefilled values (the sample promo), or null for an empty form. */
+  /** Prefilled values (a demo shop's change), or null for an empty form. */
   initial: ChangeSpec | null;
+  /** The demo shop's name when the form was filled in for the person. */
+  demoName?: string;
   busy: boolean;
   onSubmit(change: ChangeSpec): void;
 }
@@ -15,9 +17,9 @@ const DAY_INDEX = [0, 1, 2, 3, 4, 5, 6];
 
 const val = (e: Event) => (e.currentTarget as HTMLInputElement).value;
 
-/** The change's title as shown: the sample's label is a copy key, anything else is the owner's own words. */
+/** A label as shown: a demo's label is a copy key, anything else is the owner's own words. */
 export function changeName(label: string): string {
-  return label === samplePromo.label ? tr(label) : label;
+  return isCopyKey(label) ? tr(label) : label;
 }
 
 /** Problems with the form as i18n keys, in the order the fields appear. */
@@ -33,7 +35,7 @@ function validate(c: ChangeSpec, stillGoing: boolean, end: string): string[] {
 }
 
 /** Step 2: what changed, when, on which days, whether open days changed, and other unusual events. */
-export function ChangeForm({ initial, busy, onSubmit }: Props) {
+export function ChangeForm({ initial, demoName, busy, onSubmit }: Props) {
   const t = useT();
   const [label, setLabel] = useState(initial?.label ?? '');
   const [start, setStart] = useState(initial?.start ?? '');
@@ -51,7 +53,7 @@ export function ChangeForm({ initial, busy, onSubmit }: Props) {
   const submit = (e: Event) => {
     e.preventDefault();
     const change: ChangeSpec = {
-      label: label === samplePromo.label ? label : label.trim(),
+      label: isCopyKey(label) ? label : label.trim(),
       start,
       end: stillGoing ? null : end,
       weekdays,
@@ -66,6 +68,13 @@ export function ChangeForm({ initial, busy, onSubmit }: Props) {
   return (
     <section class="card step" aria-labelledby="step-change">
       <h2 id="step-change">{t('step.change')}</h2>
+      {demoName ? (
+        <p class="callout" role="note">
+          {t('form.demoFilled', { shop: demoName })}
+        </p>
+      ) : (
+        <p class="step-intro">{t('form.intro')}</p>
+      )}
       <form onSubmit={submit} noValidate>
         <label class="field">
           <span class="field-label">{t('form.what')}</span>
@@ -115,9 +124,11 @@ export function ChangeForm({ initial, busy, onSubmit }: Props) {
           />
           <span>{t('form.stillGoing')}</span>
         </label>
+        <p class="hint">{t('form.datesHint')}</p>
 
         <fieldset>
           <legend>{t('form.days')}</legend>
+          <p class="hint">{t('form.daysHint')}</p>
           <div class="weekdays">
             {DAY_INDEX.map((i) => (
               <label class="check day" key={i}>
@@ -174,7 +185,7 @@ export function ChangeForm({ initial, busy, onSubmit }: Props) {
                 <span class="field-label">{t('form.eventName')}</span>
                 <input
                   type="text"
-                  value={ev.label}
+                  value={changeName(ev.label)}
                   onInput={(e) => {
                     setEvent(i, { label: val(e) });
                   }}
@@ -232,6 +243,7 @@ export function ChangeForm({ initial, busy, onSubmit }: Props) {
           </ul>
         ) : null}
 
+        <p class="hint submit-hint">{t('form.submitHint')}</p>
         <button type="submit" class="btn btn-primary" disabled={busy}>
           {t('btn.check')}
         </button>

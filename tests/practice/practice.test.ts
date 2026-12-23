@@ -10,7 +10,7 @@ import { PRACTICE } from '../../src/ui/practice';
 
 // Each practice file is run through the same import and analysis a shop owner's file gets,
 // with exactly what the Guide tells people to enter, and must give the answer the Guide promises.
-const dir = join(__dirname, '..', '..', 'public', 'practice');
+const dir = join(__dirname, '..', '..', 'src', 'practice', 'files');
 
 function load(file: string) {
   const path = join(dir, file);

@@ -58,6 +58,7 @@ describe('copy files', () => {
   it('cover every key the code can produce', () => {
     const need = [
       ...HEADLINE_KEYS.map((k) => `headline.${k}`),
+      ...HEADLINE_KEYS.map((k) => `meaning.${k}`),
       ...LABELS.map((k) => `label.${k}`),
       ...REFUSAL_REASONS.map((k) => `refusal.${k}`),
       ...WARNING_KEYS.map((k) => `warning.${k}`),

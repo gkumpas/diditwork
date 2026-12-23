@@ -1,17 +1,26 @@
 import { fmtDate, fmtPct, useT } from '../i18n/i18n';
 import { PRACTICE, type PracticeFile } from './practice';
+import { PRACTICE_URL } from '../practice/files';
 
 const STEPS = [1, 2, 3, 4, 5] as const;
 const TIPS: ReadonlySet<number> = new Set([1, 4]);
+const QUESTIONS = [1, 2, 3] as const;
 
 /** The step-by-step guide and the practice files, shown in place of the app until the person goes back. */
-export function Guide({ onClose }: { onClose(): void }) {
+export function Guide({ onClose, onOpen }: { onClose(): void; onOpen(id: PracticeFile['id']): void }) {
   const t = useT();
   return (
     <div class="guide">
       <section class="card guide-intro" aria-labelledby="guide-title">
         <h2 id="guide-title">{t('guide.title')}</h2>
         <p>{t('guide.intro')}</p>
+        <h3>{t('guide.questionsTitle')}</h3>
+        <ul class="questions">
+          {QUESTIONS.map((n) => (
+            <li key={n}>{t(`guide.question${n}`)}</li>
+          ))}
+        </ul>
+        <p class="note">{t('guide.notFor')}</p>
       </section>
 
       <section class="card" aria-labelledby="guide-steps">
@@ -32,7 +41,7 @@ export function Guide({ onClose }: { onClose(): void }) {
         <p>{t('guide.practiceIntro')}</p>
         <div class="practice-list">
           {PRACTICE.map((p) => (
-            <PracticeCard key={p.id} p={p} />
+            <PracticeCard key={p.id} p={p} onOpen={onOpen} />
           ))}
         </div>
       </section>
@@ -51,7 +60,7 @@ export function Guide({ onClose }: { onClose(): void }) {
   );
 }
 
-function PracticeCard({ p }: { p: PracticeFile }) {
+function PracticeCard({ p, onOpen }: { p: PracticeFile; onOpen(id: PracticeFile['id']): void }) {
   const t = useT();
   const key = (k: string) => `guide.practice.${p.id}.${k}`;
   const allDays = p.change.weekdays.every(Boolean);
@@ -68,9 +77,21 @@ function PracticeCard({ p }: { p: PracticeFile }) {
         <span class="file-kind">{p.kind === 'xlsx' ? t('guide.kindExcel') : t('guide.kindCsv')}</span>
       </div>
       <p>{t(key('story'))}</p>
-      <a class="btn btn-secondary download" href={`practice/${p.file}`} download={p.file}>
-        {t('guide.download', { file: p.file })}
-      </a>
+      <div class="practice-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          onClick={() => {
+            onOpen(p.id);
+          }}
+        >
+          {t('guide.openShop')}
+        </button>
+        <a class="btn btn-secondary download" href={PRACTICE_URL[p.id]} download={p.file}>
+          {t('guide.download', { file: p.file })}
+        </a>
+      </div>
+      <p class="hint">{t('guide.openHint')}</p>
       <h4>{t('guide.enter')}</h4>
       <ul class="enter">
         <li>{t('guide.what', { what: t(key('what')) })}</li>

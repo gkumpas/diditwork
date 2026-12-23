@@ -49,14 +49,14 @@ afterEach(() => {
 
 async function loadSampleAndCheck(run: Run) {
   render(<App run={run} />);
-  fireEvent.click(screen.getByRole('button', { name: t('btn.trySample') }));
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(t('sample.name')) }));
   fireEvent.click(await screen.findByRole('button', { name: t('btn.check') }));
 }
 
 describe('bring data', () => {
   it('the sample bakery shows 2024 to 2025 and the count of closed days', () => {
     render(<App run={realRun} />);
-    fireEvent.click(screen.getByRole('button', { name: t('btn.trySample') }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(t('sample.name')) }));
     const data = sampleBakery();
     const summary = screen.getByTestId('import-summary').textContent ?? '';
     // 2024-01-01 is a Monday, when the bakery is closed, so the data starts on Jan 2.
@@ -92,7 +92,7 @@ describe('bring data', () => {
 describe('describe the change', () => {
   it('starts from the sample promo when the sample is loaded', () => {
     render(<App run={realRun} />);
-    fireEvent.click(screen.getByRole('button', { name: t('btn.trySample') }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(t('sample.name')) }));
     expect((screen.getByLabelText(t('form.what')) as HTMLInputElement).value).toBe(t('sample.promoLabel'));
     expect((screen.getByLabelText(t('form.started')) as HTMLInputElement).value).toBe(samplePromo.start);
     const ticked = [0, 1, 2, 3, 4, 5, 6].map(
@@ -104,7 +104,7 @@ describe('describe the change', () => {
   it('shows i18n validation messages and does not run the analysis', () => {
     const run = vi.fn(realRun);
     render(<App run={run} />);
-    fireEvent.click(screen.getByRole('button', { name: t('btn.trySample') }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(t('sample.name')) }));
     fireEvent.input(screen.getByLabelText(t('form.what')), { target: { value: '' } });
     fireEvent.input(screen.getByLabelText(t('form.ended')), { target: { value: '2025-03-01' } });
     fireEvent.click(screen.getByRole('button', { name: t('btn.addEvent') }));
@@ -138,14 +138,15 @@ describe('the answer', () => {
     expect(screen.getByTestId('answer-title').textContent).toContain(t('sample.promoLabel'));
   });
 
-  it('under cantTell hides the number and the raw figure, and goes straight to the suggestion', async () => {
+  it('under cantTell hides the number and the raw figure, and goes straight to what it means and the suggestion', async () => {
     await loadSampleAndCheck(async () => cantTellAnswer);
     const headline = await screen.findByTestId('headline');
     expect(screen.queryByTestId('headline-number')).toBeNull();
     expect(headline.textContent).toBe(t('headline.cantTell', { lo: fmtPct(-9), hi: fmtPct(15) }));
     expect(screen.queryByText(t('answer.rawSays', { pct: fmtPct(31) }))).toBeNull();
     expect(headline.textContent).not.toContain(t('headline.range', { lo: fmtPct(-9), hi: fmtPct(15) }));
-    expect(headline.nextElementSibling?.textContent).toContain(t('suggestion.alternate'));
+    expect(headline.nextElementSibling?.textContent).toBe(t('meaning.cantTell'));
+    expect(headline.nextElementSibling?.nextElementSibling?.textContent).toContain(t('suggestion.alternate'));
     expect(screen.getByText(t('warning.bounce', { pctBelow: fmtPct(-15) }))).toBeTruthy();
     expect(screen.getByText(t('label.cantTell'))).toBeTruthy();
   });

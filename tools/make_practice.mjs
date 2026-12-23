@@ -1,4 +1,4 @@
-// Writes the practice files people download from the Guide into public/practice/.
+// Writes the practice files people download from the Guide into src/practice/files/.
 // Every shop is made up, and each file hides a change with a known true effect,
 // so the Guide can say what answer to expect. tests/practice/practice.test.ts
 // runs each file through the real import and analysis and checks that answer.
@@ -6,7 +6,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import * as XLSX from 'xlsx';
 
-const out = new URL('../public/practice/', import.meta.url);
+const out = new URL('../src/practice/files/', import.meta.url);
 mkdirSync(out, { recursive: true });
 
 function mulberry32(seed) {
@@ -173,4 +173,4 @@ function nthWeekday(year, month, wd, n) {
   writeFileSync(new URL('food-truck-new-menu.csv', out), csv(rows));
 }
 
-console.log('practice files written to public/practice/');
+console.log('practice files written to src/practice/files/');

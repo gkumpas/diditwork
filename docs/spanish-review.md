@@ -135,7 +135,7 @@ Generated from `src/i18n/en.json` and `src/i18n/es.json` by `node tools/spanish_
 | Optional. These numbers stay in your browser and are not saved. | Opcional. Estos números se quedan en su navegador y no se guardan. | `health.cushionHint` |
 | Sample bakery | Panadería de ejemplo | `sample.name` |
 | 20%-off weekend promo | Promoción de 20% de descuento en fin de semana | `sample.promoLabel` |
-| This is made-up data for a pretend bakery. | Son datos inventados para una panadería ficticia. | `sample.note` |
+| The sample bakery is made up. We filled in its weekend promo for you, so you can see how the tool works. | La panadería de ejemplo es inventada. Llenamos su promoción de fin de semana por usted, para que vea cómo funciona la herramienta. | `sample.note` |
 | New Year's Day | Año Nuevo | `holiday.newYear` |
 | Martin Luther King Jr. Day | Día de Martin Luther King Jr. | `holiday.mlk` |
 | Presidents' Day | Día de los Presidentes | `holiday.presidents` |
@@ -190,7 +190,7 @@ Generated from `src/i18n/en.json` and `src/i18n/es.json` by `node tools/spanish_
 | The chance check is not run for changes to which days you are open. | La comprobación de casualidad no se hace para cambios en los días que usted abre. | `chance.weekly` |
 | Weeks used | Semanas usadas | `math.weeks` |
 | How to use it | Cómo se usa | `nav.guide` |
-| New here? Read the step-by-step guide, or download a practice file to try. | ¿Es nuevo? Lea la guía paso a paso, o descargue un archivo de práctica para probar. | `data.newHere` |
+| New here? Read the step-by-step guide | ¿Es nuevo? Lea la guía paso a paso | `data.newHere` |
 | How to use Did It Work? | Cómo usar ¿Funcionó? | `guide.title` |
 | It takes about five minutes. You need a file of your daily sales, or one of our practice files further down this page. | Toma unos cinco minutos. Necesita un archivo con sus ventas diarias, o uno de nuestros archivos de práctica, más abajo en esta página. | `guide.intro` |
 | Step by step | Paso a paso | `guide.stepsTitle` |
@@ -207,11 +207,11 @@ Generated from `src/i18n/en.json` and `src/i18n/es.json` by `node tools/spanish_
 | Check your business health | Revise la salud de su negocio | `guide.step5.title` |
 | Open the "Business health" tab to see your typical week, whether you are growing compared with a year earlier, your slow season, and how long your cash would last through it. Numbers you type there are not saved. | Abra la pestaña "Salud del negocio" para ver su semana típica, si está creciendo comparado con un año antes, su temporada baja y cuánto le duraría su efectivo durante ella. Los números que escriba ahí no se guardan. | `guide.step5.body` |
 | Practice with made-up shops | Practique con negocios inventados | `guide.practiceTitle` |
-| Each file is a pretend shop with a change hidden inside. We know the true effect, so you can check the answer you get. Download a file, go back to the app, and load it like your own. | Cada archivo es un negocio inventado con un cambio escondido. Sabemos el efecto real, así que puede comprobar la respuesta que obtiene. Descargue un archivo, vuelva a la aplicación y cárguelo como si fuera el suyo. | `guide.practiceIntro` |
+| Each one is a pretend shop with a change hidden inside. We know the true effect, so you can check the tool's answer against it. | Cada uno es un negocio inventado con un cambio escondido. Sabemos el efecto real, así que puede comparar la respuesta de la herramienta con él. | `guide.practiceIntro` |
 | CSV file | Archivo CSV | `guide.kindCsv` |
 | Excel file | Archivo Excel | `guide.kindExcel` |
 | Download {file} | Descargar {file} | `guide.download` |
-| What to enter | Qué escribir | `guide.enter` |
+| What we fill in for you | Lo que llenamos por usted | `guide.enter` |
 | What you should see | Qué debería ver | `guide.expect` |
 | What did you change: {what} | Qué cambió: {what} | `guide.what` |
 | Started on: {date} | Empezó el: {date} | `guide.started` |
@@ -240,3 +240,63 @@ Generated from `src/i18n/en.json` and `src/i18n/es.json` by `node tools/spanish_
 | Only five months of sales, June to October 2025. A new menu started on September 15. | Solo cinco meses de ventas, de junio a octubre de 2025. Un menú nuevo empezó el 15 de septiembre. | `guide.practice.foodtruck.story` |
 | New menu | Menú nuevo | `guide.practice.foodtruck.what` |
 | Can't tell, with no number. With this little data, and sales that swing a lot from day to day, an honest answer is "we don't know yet". The answer also says what would make it clearer. | No se puede saber, y sin número. Con tan pocos datos, y ventas que cambian mucho de un día a otro, la respuesta honesta es "todavía no sabemos". La respuesta también dice qué lo aclararía. | `guide.practice.foodtruck.expect` |
+| Your progress | Su avance | `progress.label` |
+| Your sales | Sus ventas | `progress.data` |
+| The change | El cambio | `progress.change` |
+| The answer | La respuesta | `progress.answer` |
+| Load a file of your daily sales. Want to see how it works first? Open a made-up shop below in one click. | Cargue un archivo de sus ventas diarias. ¿Quiere ver primero cómo funciona? Abra abajo un negocio inventado con un clic. | `data.intro` |
+| Any CSV or Excel file with one column of dates and one column of sales works, including exports from Square, Shopify, Clover and Toast. | Sirve cualquier archivo CSV o Excel con una columna de fechas y una de ventas, incluidas las exportaciones de Square, Shopify, Clover y Toast. | `data.whatFile` |
+| Made-up shops to try: | Negocios inventados para probar: | `data.tryShops` |
+| Try a different made-up shop | Probar otro negocio inventado | `data.tryAnother` |
+| Opening {shop}... | Abriendo {shop}... | `data.opening` |
+| {shop} is a made-up shop. We loaded its file and filled in its change for you, so you can see how the tool works. | {shop} es un negocio inventado. Cargamos su archivo y llenamos su cambio por usted, para que vea cómo funciona la herramienta. | `data.practiceNote` |
+| We picked these columns on our own. If either is wrong, choose the right one. | Elegimos estas columnas solos. Si alguna está mal, elija la correcta. | `data.columnsHint` |
+| Each point is one day. Check that this looks like your shop: busy and slow times where you expect them. | Cada punto es un día. Compruebe que se parece a su negocio: épocas fuertes y flojas donde las espera. | `data.chartHint` |
+| Looks right. Next: describe the change | Está bien. Siguiente: describa el cambio | `data.next` |
+| Next: see what we filled in | Siguiente: vea lo que llenamos | `data.nextDemo` |
+| Ran a 20%-off weekend promo | Hizo una promoción de 20 % de descuento los fines de semana | `sample.short` |
+| Started a weekday happy hour | Empezó una hora feliz entre semana | `guide.practice.taqueria.short` |
+| Raised prices 8% | Subió precios 8 % | `guide.practice.flowers.short` |
+| Road works blocked the street (Spanish Excel file) | Obras cerraron la calle (archivo Excel en español) | `guide.practice.panaderia.short` |
+| New menu, only 5 months of sales | Menú nuevo, solo 5 meses de ventas | `guide.practice.foodtruck.short` |
+| Tell us what you changed and when. We only use this to know which days to compare. | Díganos qué cambió y cuándo. Solo lo usamos para saber qué días comparar. | `form.intro` |
+| We filled this in for {shop}. Look it over, then press "Did it work?" at the bottom. | Llenamos esto por {shop}. Revíselo y luego pulse "¿Funcionó?" abajo. | `form.demoFilled` |
+| The start is the first day customers saw the change. If it is still running, tick "Still going". | El inicio es el primer día en que los clientes vieron el cambio. Si sigue, marque "Sigue en marcha". | `form.datesHint` |
+| Untick the days the change did not run. For a Tuesday-only special, tick only Tuesday. | Desmarque los días en que no hubo cambio. Para una oferta solo de martes, marque solo el martes. | `form.daysHint` |
+| We compare days with the change against similar days without it, after taking out weekdays, the time of year and your growth. It takes a few seconds. | Comparamos los días con el cambio contra días parecidos sin él, después de descontar el día de la semana, la época del año y su crecimiento. Toma unos segundos. | `form.submitHint` |
+| In plain words: your change very likely raised sales. This is about sales, not profit, so weigh it against what the change costs you. | En pocas palabras: su cambio muy probablemente subió las ventas. Esto mide ventas, no ganancias, así que compárelo con lo que le cuesta el cambio. | `meaning.yesUp` |
+| In plain words: it probably helped, but by a small or uncertain amount. Worth keeping if it costs little; check again in a few months. | En pocas palabras: probablemente ayudó, pero poco o con duda. Vale la pena mantenerlo si cuesta poco; revise otra vez en unos meses. | `meaning.probablyUp` |
+| In plain words: we are fairly confident the change did not move sales much in either direction. If it costs you money or effort, you may not need it. | En pocas palabras: estamos bastante seguros de que el cambio no movió mucho las ventas en ninguna dirección. Si le cuesta dinero o esfuerzo, quizás no lo necesite. | `meaning.littleOrNone` |
+| In plain words: there is not enough information yet to say. This is not a "no". Below is what would make the answer clearer. | En pocas palabras: todavía no hay suficiente información para decirlo. Esto no es un "no". Abajo dice qué aclararía la respuesta. | `meaning.cantTell` |
+| In plain words: your change very likely lowered sales. If it is still running, think about whether it is worth it. | En pocas palabras: su cambio muy probablemente bajó las ventas. Si sigue vigente, piense si vale la pena. | `meaning.noDown` |
+| In plain words: it may have lowered sales a little, but we are not sure. Keep an eye on it. | En pocas palabras: quizás bajó un poco las ventas, pero no estamos seguros. Vigílelo. | `meaning.probablyDown` |
+| You can change the dates or days above and press "Did it work?" again. | Puede cambiar las fechas o los días arriba y pulsar "¿Funcionó?" otra vez. | `answer.refusedHelp` |
+| Answer key for {shop} | Respuesta correcta para {shop} | `reveal.title` |
+| The true effect we hid in this made-up data: {pct}. | El efecto real que escondimos en estos datos inventados: {pct}. | `reveal.truth` |
+| Our answer: {pct}, likely between {lo} and {hi}. | Nuestra respuesta: {pct}, probablemente entre {lo} y {hi}. | `reveal.ours` |
+| Our range: {lo} to {hi}, with no single number shown. | Nuestro rango: de {lo} a {hi}, sin mostrar un solo número. | `reveal.oursRange` |
+| The true effect is inside our range, so the answer got it right. | El efecto real está dentro de nuestro rango, así que la respuesta acertó. | `reveal.inside` |
+| The true effect is outside our range. A 90% range misses about 1 time in 10, so this can happen. | El efecto real está fuera de nuestro rango. Un rango del 90 % falla más o menos 1 vez de cada 10, así que puede pasar. | `reveal.outside` |
+| There was a real effect, but this little data cannot show it. Saying "can't tell" is the honest answer; a tool that printed a number here would be guessing. | Había un efecto real, pero tan pocos datos no lo pueden mostrar. Decir "no se puede saber" es la respuesta honesta; una herramienta que mostrara un número aquí estaría adivinando. | `reveal.cantTell` |
+| Help me read this answer | Ayúdeme a leer esta respuesta | `help.title` |
+| Fairly sure, Moderately sure, Can't tell | Bastante seguro, Medianamente seguro, No se puede saber | `help.labels.term` |
+| How much to trust the answer. "Fairly sure" means both of our checks agree. "Can't tell" means the data cannot separate your change from ordinary ups and downs, so we do not give a single number. | Cuánto confiar en la respuesta. "Bastante seguro" quiere decir que nuestras dos comprobaciones coinciden. "No se puede saber" quiere decir que los datos no pueden separar su cambio de las subidas y bajadas normales, así que no damos un solo número. | `help.labels.body` |
+| Likely between | Probablemente entre | `help.range.term` |
+| The range the real effect most likely falls in. If you could rerun the same change many times, the true effect would land inside this range about 9 times out of 10. | El rango donde lo más probable es que esté el efecto real. Si pudiera repetir el mismo cambio muchas veces, el efecto real caería dentro de este rango unas 9 veces de cada 10. | `help.range.body` |
+| The raw numbers | Los números sin ajustar | `help.raw.term` |
+| A plain before-and-after comparison. It is often wrong, because weekdays, the time of year and your growth move sales too. Our answer takes those out. | Una comparación simple de antes y después. Muchas veces se equivoca, porque el día de la semana, la época del año y su crecimiento también mueven las ventas. Nuestra respuesta los descuenta. | `help.raw.body` |
+| The chance check | La prueba del azar | `help.chance.term` |
+| We pretend your change happened at many other times when nothing changed, and see how often sales moved this much anyway. If that happens a lot, a real effect is hard to tell apart from luck. | Hacemos como si su cambio hubiera pasado en muchos otros momentos en que no cambió nada, y vemos qué tan seguido las ventas se movieron así de todos modos. Si pasa mucho, es difícil separar un efecto real de la suerte. | `help.chance.body` |
+| What this is not | Lo que esto no es | `help.notAdvice.term` |
+| It measures sales, not profit, and it cannot see things you did not tell it about. Use it as one input to your decision, not as the decision. | Mide ventas, no ganancias, y no puede ver cosas que usted no le contó. Úselo como un dato más para decidir, no como la decisión. | `help.notAdvice.body` |
+| Copy the answer | Copiar la respuesta | `btn.copyAnswer` |
+| Copied. You can paste it into a message or your notes. | Copiado. Puede pegarlo en un mensaje o en sus notas. | `copy.done` |
+| Copying is blocked here. Select this text and copy it: | Aquí no se puede copiar automáticamente. Seleccione este texto y cópielo: | `copy.manual` |
+| From Did It Work?, using {days} open days of sales from {first} to {last}. The change started {start}. | De ¿Funcionó?, con {days} días abiertos de ventas, del {first} al {last}. El cambio empezó el {start}. | `copy.footer` |
+| Questions it can answer | Preguntas que puede responder | `guide.questionsTitle` |
+| Did my happy hour, promo or new menu bring in more sales? | ¿Mi hora feliz, promoción o menú nuevo trajo más ventas? | `guide.question1` |
+| Did raising my prices cost me sales? | ¿Subir mis precios me costó ventas? | `guide.question2` |
+| How much did the road works or the closure next door hurt? | ¿Cuánto me afectaron las obras o el cierre del local de al lado? | `guide.question3` |
+| It works best with at least a few months of daily sales before the change and a few weeks after it. | Funciona mejor con al menos unos meses de ventas diarias antes del cambio y unas semanas después. | `guide.notFor` |
+| Open this shop in the app | Abrir este negocio en la aplicación | `guide.openShop` |
+| Opening it loads the file and fills in the change for you. Or download the file and load it yourself, the way you would load your own. | Al abrirlo se carga el archivo y se llena el cambio por usted. O descargue el archivo y cárguelo usted, como cargaría el suyo. | `guide.openHint` |

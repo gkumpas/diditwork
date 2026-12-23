@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
 import type { ChangeSpec, DailyData } from '../types';
 import type { Answer } from '../answer/analyze';
 import type { Warning } from '../stats/checks';
@@ -7,11 +8,14 @@ import { fmtDate, fmtPct, fmtPctAbs, fmtPoints, t as tr, useT } from '../i18n/i1
 import { changeName } from './ChangeForm';
 import { MathPanel } from './MathPanel';
 import { SeriesChart } from './SeriesChart';
+import { demoKey, type Demo } from './practice';
 
 interface Props {
   answer: Answer;
   change: ChangeSpec;
   data: DailyData;
+  /** The made-up shop, when one is open: its true effect is revealed under the answer. */
+  demo?: Demo | null;
 }
 
 const MARK = '\u0001';
@@ -63,7 +67,7 @@ function chanceText(placebo: Answer['placebo'], outcome: Answer['outcome']): str
 }
 
 /** Step 3: the short answer, why the raw number misleads, how sure it is, what would help, and the math. */
-export function AnswerView({ answer, change, data }: Props) {
+export function AnswerView({ answer, change, data, demo = null }: Props) {
   const t = useT();
   const name = changeName(change.label);
   const title =
@@ -86,6 +90,7 @@ export function AnswerView({ answer, change, data }: Props) {
         <p class="kicker">{t('answer.refusedTitle')}</p>
         {r ? <p data-testid="refusal">{t(`refusal.${r.reason}`, { have: r.have, need: r.need })}</p> : null}
         {answer.suggestion ? <p data-testid="refusal-suggestion">{t(`suggestion.${answer.suggestion}`)}</p> : null}
+        <p class="hint">{t('answer.refusedHelp')}</p>
       </div>
     );
   }
@@ -129,6 +134,9 @@ export function AnswerView({ answer, change, data }: Props) {
         {headlineParts(head.key, pct, lo, hi, shown)}
         {shown && head.key !== 'littleOrNone' ? ' ' + t('headline.range', { lo, hi }) : null}
       </p>
+      <p class="meaning" data-testid="meaning">
+        {t(`meaning.${head.key}`)}
+      </p>
       {shown ? null : suggestion}
       {raw ? <p class="raw">{t('answer.rawSays', { pct: fmtPct(raw.rawPct!) })}</p> : null}
       <SeriesChart
@@ -154,10 +162,120 @@ export function AnswerView({ answer, change, data }: Props) {
         ) : null}
       </section>
       {shown ? suggestion : null}
+      {demo ? <Reveal demo={demo} lo={est.lo90Pct} hi={est.hi90Pct} pct={est.effectPct} shown={shown} cantTell={head.key === 'cantTell'} /> : null}
+      <ReadingHelp />
       <MathPanel answer={answer} />
+      <CopyAnswer text={plainAnswer(title, answer, change, data)} />
     </div>
   );
 }
 
 const maxDate = (a: string, b: string) => (a < b ? b : a);
 const minDate = (a: string, b: string) => (a < b ? a : b);
+
+/** The answer key for a made-up shop: the true effect hidden in its data, next to what the answer said. */
+function Reveal({ demo, lo, hi, pct, shown, cantTell }: { demo: Demo; lo: number; hi: number; pct: number; shown: boolean; cantTell: boolean }) {
+  const t = useT();
+  const truth = fmtPct(demo.trueEffectPct);
+  const inside = lo <= demo.trueEffectPct && demo.trueEffectPct <= hi;
+  const verdict = cantTell ? 'reveal.cantTell' : inside ? 'reveal.inside' : 'reveal.outside';
+  return (
+    <section class="answer-part reveal" data-testid="reveal">
+      <h4>{t('reveal.title', { shop: t(demoKey(demo.id, 'name')) })}</h4>
+      <p>
+        {t('reveal.truth', { pct: truth })}{' '}
+        {shown ? t('reveal.ours', { pct: fmtPct(pct), lo: fmtPct(lo), hi: fmtPct(hi) }) : t('reveal.oursRange', { lo: fmtPct(lo), hi: fmtPct(hi) })}
+      </p>
+      <p class={inside || cantTell ? 'reveal-ok' : 'reveal-miss'}>{t(verdict)}</p>
+    </section>
+  );
+}
+
+const HELP_ITEMS = ['labels', 'range', 'raw', 'chance', 'notAdvice'] as const;
+
+/** Plain explanations of every term the answer uses, closed until asked for. */
+function ReadingHelp() {
+  const t = useT();
+  return (
+    <details class="explain">
+      <summary>{t('help.title')}</summary>
+      <dl>
+        {HELP_ITEMS.map((k) => (
+          <div key={k} class="explain-item">
+            <dt>{t(`help.${k}.term`)}</dt>
+            <dd>{t(`help.${k}.body`)}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
+/** Copies the answer as plain text to paste into a message or notes; shows it to select by hand if copying is blocked. */
+function CopyAnswer({ text }: { text: string }) {
+  const t = useT();
+  const [state, setState] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const copy = () => {
+    const clip = typeof navigator !== 'undefined' ? navigator.clipboard : undefined;
+    if (!clip) {
+      setState('manual');
+      return;
+    }
+    clip.writeText(text).then(
+      () => {
+        setState('copied');
+      },
+      () => {
+        setState('manual');
+      },
+    );
+  };
+  return (
+    <div class="copy-answer">
+      <button type="button" class="btn btn-secondary" onClick={copy}>
+        {t('btn.copyAnswer')}
+      </button>
+      <span class="copy-status" role="status">
+        {state === 'copied' ? t('copy.done') : ''}
+      </span>
+      {state === 'manual' ? (
+        <label class="field">
+          <span class="field-label">{t('copy.manual')}</span>
+          <textarea
+            readOnly
+            rows={8}
+            value={text}
+            onFocus={(e) => {
+              (e.currentTarget as HTMLTextAreaElement).select();
+            }}
+          />
+        </label>
+      ) : null}
+    </div>
+  );
+}
+
+/** The answer as plain text, in the same words the page shows. */
+export function plainAnswer(title: string, answer: Answer, change: ChangeSpec, data: DailyData): string {
+  const lines = [title];
+  const est = answer.estimate;
+  const head = answer.headline;
+  if (answer.status === 'refused' || !est || !head || !answer.label) {
+    lines.push(tr('answer.refusedTitle'));
+    if (answer.refusal) lines.push(tr(`refusal.${answer.refusal.reason}`, { have: answer.refusal.have, need: answer.refusal.need }));
+  } else {
+    const pct = DOWN_KEYS.has(head.key) ? fmtPctAbs(est.effectPct) : fmtPct(est.effectPct);
+    const lo = fmtPct(est.lo90Pct);
+    const hi = fmtPct(est.hi90Pct);
+    let h = tr(`headline.${head.key}`, { pct, lo, hi });
+    if (head.showNumber && head.key !== 'littleOrNone') h += ' ' + tr('headline.range', { lo, hi });
+    lines.push(h, tr(`meaning.${head.key}`));
+    lines.push(tr('answer.howSure') + ' ' + tr(`label.${answer.label}`) + '. ' + chanceText(answer.placebo, answer.outcome));
+    const bd = answer.breakdown;
+    if (head.showNumber && bd && bd.rawPct !== null) lines.push(tr('answer.rawSays', { pct: fmtPct(bd.rawPct) }));
+    if (answer.suggestion) lines.push(tr(`suggestion.${answer.suggestion}`));
+  }
+  const days = data.days.length;
+  lines.push('', tr('copy.footer', { days, first: fmtDate(data.first), last: fmtDate(data.last), start: fmtDate(change.start) }));
+  return lines.join('\n');
+}

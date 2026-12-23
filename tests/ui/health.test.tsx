@@ -206,7 +206,7 @@ describe('the tab in the app', () => {
     const run = vi.fn();
     const { container } = render(<App run={run} />);
     expect(screen.queryByRole('tab')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: t('btn.trySample') }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(t('sample.name')) }));
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((x) => x.textContent)).toEqual([t('tab.answer'), t('tab.health')]);
     expect(screen.getByRole('tab', { name: t('tab.answer') }).getAttribute('aria-selected')).toBe('true');
