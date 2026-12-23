@@ -1,0 +1,188 @@
+# Spanish review sheet
+
+Note for GK: send this to a fluent reviewer; the Spanish ships only after that review.
+
+Generated from `src/i18n/en.json` and `src/i18n/es.json` by `node tools/spanish_review.mjs`. Do not edit by hand.
+
+| English | Spanish draft | Key |
+| --- | --- | --- |
+| Did It Work? | ¿Funcionó? | `app.title` |
+| Find out if a change you made really helped your sales. Free, and your data stays on your computer. | Descubra si un cambio que hizo realmente ayudó a sus ventas. Es gratis, y sus datos se quedan en su computadora. | `app.tagline` |
+| Your sales file never leaves this computer. | Su archivo de ventas nunca sale de esta computadora. | `app.privacy` |
+| English | English | `lang.en` |
+| Español | Español | `lang.es` |
+| Language | Idioma | `lang.switch` |
+| Did it work? | ¿Funcionó? | `tab.answer` |
+| Business health | Salud del negocio | `tab.health` |
+| 1. Bring your sales | 1. Traiga sus ventas | `step.data` |
+| 2. Describe the change | 2. Describa el cambio | `step.change` |
+| 3. The answer | 3. La respuesta | `step.answer` |
+| Next | Siguiente | `btn.next` |
+| Back | Atrás | `btn.back` |
+| Did it work? | ¿Funcionó? | `btn.check` |
+| Start over | Empezar de nuevo | `btn.startOver` |
+| Try it with a sample bakery | Pruébelo con una panadería de ejemplo | `btn.trySample` |
+| Choose a file | Elegir un archivo | `btn.chooseFile` |
+| Show the math | Mostrar las cuentas | `btn.showMath` |
+| Hide the math | Ocultar las cuentas | `btn.hideMath` |
+| Add another event | Agregar otro evento | `btn.addEvent` |
+| Remove | Quitar | `btn.remove` |
+| Looks right | Está bien | `btn.confirm` |
+| Drop a CSV or Excel file here, or choose one. | Suelte aquí un archivo CSV o Excel, o elija uno. | `data.drop` |
+| Which column has the dates? | ¿Qué columna tiene las fechas? | `data.dateColumn` |
+| Which column has the sales? | ¿Qué columna tiene las ventas? | `data.salesColumn` |
+| We found {days} days, {first} to {last}. | Encontramos {days} días, del {first} al {last}. | `data.found` |
+| {n} days with no sales (treated as closed). | {n} días sin ventas (los tomamos como cerrados). | `data.closedDays` |
+| No sales from {start} to {end}. We treat this as a gap, not as ordinary closed days. | No hay ventas del {start} al {end}. Lo tomamos como una pausa larga, no como días normales de cierre. | `data.gap` |
+| {n} days had negative totals (refunds). We kept them as they are. | {n} días tuvieron totales negativos (reembolsos). Los dejamos tal cual. | `data.negativeDays` |
+| Your daily sales | Sus ventas diarias | `data.chartTitle` |
+| We could not read that file. Please check that it is a CSV or Excel file with a date column and a sales column. | No pudimos leer ese archivo. Revise que sea un archivo CSV o Excel con una columna de fechas y una de ventas. | `data.readError` |
+| We could not find dates in that column. Dates should look like 3/8/2025. | No encontramos fechas en esa columna. Las fechas deben verse como 3/8/2025. | `data.noDates` |
+| We read dates as month/day/year. | Leemos las fechas como mes/día/año. | `data.dateOrder` |
+| What did you change? | ¿Qué cambió? | `form.what` |
+| For example: 20% off weekend promo. This is only used as a title. | Por ejemplo: promoción de 20% de descuento en fin de semana. Solo se usa como título. | `form.whatHint` |
+| Started on | Empezó el | `form.started` |
+| Ended on | Terminó el | `form.ended` |
+| Still going | Sigue en marcha | `form.stillGoing` |
+| Which days did it apply to? | ¿En qué días se aplicó? | `form.days` |
+| Did this change which days you are open? | ¿Este cambio modificó los días en que usted abre? | `form.openDays` |
+| For example, you started opening on Mondays. | Por ejemplo, empezó a abrir los lunes. | `form.openDaysHint` |
+| Yes | Sí | `form.yes` |
+| No | No | `form.no` |
+| Anything else unusual in this period? | ¿Algo más fuera de lo normal en este período? | `form.otherEvents` |
+| A road closure, a festival, a power cut. We set these aside so they do not get credited to your change. | Una calle cerrada, un festival, un apagón. Los separamos para que no se le atribuyan a su cambio. | `form.otherEventsHint` |
+| What happened? | ¿Qué pasó? | `form.eventName` |
+| From | Desde | `form.eventStart` |
+| To | Hasta | `form.eventEnd` |
+| Sun | Dom | `weekday.0` |
+| Mon | Lun | `weekday.1` |
+| Tue | Mar | `weekday.2` |
+| Wed | Mié | `weekday.3` |
+| Thu | Jue | `weekday.4` |
+| Fri | Vie | `weekday.5` |
+| Sat | Sáb | `weekday.6` |
+| Did my {change} work? | ¿Funcionó mi cambio: {change}? | `answer.title` |
+| Did my {change} ({start} to {end}) work? | ¿Funcionó mi cambio: {change} (del {start} al {end})? | `answer.titleDates` |
+| Short answer | Respuesta corta | `answer.short` |
+| The raw numbers say {pct}. | Los números sin ajustar dicen {pct}. | `answer.rawSays` |
+| Why the raw number misleads | Por qué el número sin ajustar engaña | `answer.whyRawMisleads` |
+| How sure is this? | ¿Qué tan seguro es esto? | `answer.howSure` |
+| What would make this clearer | Qué lo aclararía | `answer.whatClearer` |
+| Same dates a year earlier, with no change: {pct}. | Las mismas fechas un año antes, sin ningún cambio: {pct}. | `answer.lastYear` |
+| Other things we could not name: {pp} points. | Otras cosas que no pudimos identificar: {pp} puntos. | `answer.other` |
+| We cannot answer this one yet | Todavía no podemos responder esta pregunta | `answer.refusedTitle` |
+| If the days after the change ended count as comparison days: {pct}. | Si los días después de que terminó el cambio cuentan como días de comparación: {pct}. | `answer.withPostEnd` |
+| Without the unusual days we flagged: {pct}. | Sin los días fuera de lo común que marcamos: {pct}. | `answer.withoutOutliers` |
+| Probably a little. About {pct}. | Probablemente un poco. Cerca de {pct}. | `headline.probablyUp` |
+| Yes. About {pct}. | Sí. Cerca de {pct}. | `headline.yesUp` |
+| No. It lowered sales about {pct}. | No. Redujo las ventas cerca de {pct}. | `headline.noDown` |
+| Probably lowered sales a little. About {pct}. | Probablemente redujo un poco las ventas. Cerca de {pct}. | `headline.probablyDown` |
+| Little or no effect. Likely between {lo} and {hi}. | Poco o ningún efecto. Probablemente entre {lo} y {hi}. | `headline.littleOrNone` |
+| This data can't tell whether it worked. Anywhere from {lo} to {hi}. | Estos datos no permiten saber si funcionó. Cualquier cosa entre {lo} y {hi}. | `headline.cantTell` |
+| (likely between {lo} and {hi}) | (probablemente entre {lo} y {hi}) | `headline.range` |
+| Fairly sure | Bastante seguro | `label.fairlySure` |
+| Moderately sure | Medianamente seguro | `label.moderately` |
+| Can't tell | No se puede saber | `label.cantTell` |
+| Changes this size show up by chance in about 1 of {k} random windows like yours (out of {n} we tried). | Cambios de este tamaño aparecen por casualidad en cerca de 1 de cada {k} períodos al azar como el suyo (de {n} que probamos). | `chance.line` |
+| None of {n} random windows like yours showed a change this size. | Ninguno de {n} períodos al azar como el suyo mostró un cambio de este tamaño. | `chance.none` |
+| Your data is too short for us to run the chance check. | Sus datos son muy cortos para hacer la comprobación de casualidad. | `chance.tooShort` |
+| The change ran on certain weekdays, and some weekdays always sell more or less than others. | El cambio se aplicó en ciertos días de la semana, y algunos días siempre venden más o menos que otros. | `piece.weekday` |
+| This time of year is usually different from the weeks before it. | Esta época del año suele ser distinta de las semanas anteriores. | `piece.season` |
+| Your sales were already rising or falling before the change. | Sus ventas ya venían subiendo o bajando antes del cambio. | `piece.trend` |
+| Other events you listed, and holidays, moved sales too. | Otros eventos que usted anotó, y los días festivos, también movieron las ventas. | `piece.events` |
+| Try it again on alternating days or weeks for about 6 weeks, so days with the change and days without it can be compared side by side. | Vuelva a probarlo en días o semanas alternas durante unas 6 semanas, para comparar lado a lado los días con el cambio y los días sin él. | `suggestion.alternate` |
+| Keep collecting sales until you have a full year or more, so we can tell the change apart from the season. | Siga juntando datos de ventas hasta tener un año completo o más, para poder separar el cambio de la temporada. | `suggestion.moreData` |
+| Run the change a little longer, or run it again later, to confirm the result. | Mantenga el cambio un poco más de tiempo, o repítalo más adelante, para confirmar el resultado. | `suggestion.longer` |
+| There is a long stretch with no sales from {start} to {end}. We treated it as a gap in your data. | Hay un período largo sin ventas del {start} al {end}. Lo tratamos como una pausa en sus datos. | `warning.gap` |
+| You have less than a year of data, so we cannot fully separate the change from the time of year. About {monthsMore} more months would help. | Tiene menos de un año de datos, así que no podemos separar del todo el cambio de la época del año. Unos {monthsMore} meses más ayudarían. | `warning.seasonalCaveat` |
+| The change ran during the holiday shopping season and you have less than a year of data, so we lowered how sure we are. About {monthsMore} more months would help. | El cambio ocurrió en la temporada de compras navideñas y tiene menos de un año de datos, así que bajamos qué tan seguros estamos. Unos {monthsMore} meses más ayudarían. | `warning.seasonalCap` |
+| In the 4 weeks before the change, sales were about {pctBelow} compared with usual. Part of any rise may just be sales coming back to normal. | En las 4 semanas antes del cambio, las ventas estaban cerca de {pctBelow} en comparación con lo normal. Parte de cualquier aumento puede ser solo que las ventas volvieron a lo normal. | `warning.bounce` |
+| "{event}" took up more than half of the time of your change, so the two are hard to tell apart. | "{event}" ocupó más de la mitad del tiempo de su cambio, así que es difícil separar uno del otro. | `warning.overlap` |
+| {n} days had sales far from normal ({dates}). | {n} días tuvieron ventas muy fuera de lo normal ({dates}). | `warning.outliers` |
+| Leaving those days out changes the short answer. | Si dejamos esos días fuera, cambia la respuesta corta. | `warning.outliersChange` |
+| Leaving those days out does not change the short answer. | Si dejamos esos días fuera, la respuesta corta no cambia. | `warning.outliersSame` |
+| We need at least {need} open days before the change, and your file has {have}. | Necesitamos al menos {need} días abiertos antes del cambio, y su archivo tiene {have}. | `refusal.tooFewBefore` |
+| We need at least {need} open days while the change was running, and your file has {have}. | Necesitamos al menos {need} días abiertos mientras el cambio estuvo en marcha, y su archivo tiene {have}. | `refusal.tooFewDuring` |
+| We need at least {need} full weeks on each side of the change, and your file has {have}. | Necesitamos al menos {need} semanas completas a cada lado del cambio, y su archivo tiene {have}. | `refusal.tooFewWeeks` |
+| The change starts after your sales data ends, so there is nothing to compare. Check the start date. | El cambio empieza después de que terminan sus datos de ventas, así que no hay nada que comparar. Revise la fecha de inicio. | `refusal.changeOutsideData` |
+| The end date is before the start date. Please check both dates. | La fecha de fin es anterior a la de inicio. Revise las dos fechas. | `refusal.endBeforeStart` |
+| None of the days you ticked fall inside the dates of the change, or the shop was closed on all of them. Please check the days and dates. | Ninguno de los días que marcó cae dentro de las fechas del cambio, o el negocio estuvo cerrado en todos. Revise los días y las fechas. | `refusal.noTreatedDays` |
+| Your change happened at exactly the same time as another event you listed (or your data is too short for that many events), so the two cannot be told apart. Try removing an event you do not need, or try the change again at a different time. | Su cambio ocurrió exactamente al mismo tiempo que otro evento que usted anotó (o sus datos son muy cortos para tantos eventos), así que no se pueden separar. Quite algún evento que no haga falta, o pruebe el cambio otra vez en otro momento. | `refusal.cannotSeparate` |
+| Sorry, we could not run the analysis on this file. Please check that the date column and the sales column are the right ones, then try again. | Lo sentimos, no pudimos hacer el análisis con este archivo. Revise que las columnas de fechas y de ventas sean las correctas e intente de nuevo. | `error.analysisFailed` |
+| Something went wrong. Please try again. | Algo salió mal. Intente de nuevo. | `error.generic` |
+| The math | Las cuentas | `math.title` |
+| Estimated effect | Efecto estimado | `math.effect` |
+| We show a 90% range because it reads as "likely between". Use it as an aid for deciding, not as a promise. | Mostramos un rango de 90% porque se lee como "probablemente entre". Úselo como ayuda para decidir, no como una promesa. | `math.range90` |
+| Standard error | Error estándar | `math.se` |
+| the larger of the ordinary standard error and the Newey-West standard error (lag {lag}, small-sample corrected); this one was larger: ordinary | el mayor entre el error estándar ordinario y el error estándar de Newey-West (rezago {lag}, con corrección de muestra pequeña); este fue mayor: ordinario | `math.seKind.classical` |
+| the larger of the ordinary standard error and the Newey-West standard error (lag {lag}, small-sample corrected); this one was larger: Newey-West | el mayor entre el error estándar ordinario y el error estándar de Newey-West (rezago {lag}, con corrección de muestra pequeña); este fue mayor: Newey-West | `math.seKind.hac` |
+| Degrees of freedom | Grados de libertad | `math.df` |
+| Random windows tried | Períodos al azar probados | `math.windows` |
+| Share as large as yours | Proporción igual o mayor que la suya | `math.share` |
+| Days used | Días usados | `math.rows` |
+| Business health check | Revisión de la salud del negocio | `health.title` |
+| Your typical week | Su semana típica | `health.typicalWeek` |
+| The shaded band is the usual range. A week outside it is unusual. | La franja sombreada es el rango normal. Una semana fuera de ella es inusual. | `health.typicalWeekHint` |
+| Are you growing, or is it the season? | ¿Está creciendo, o es la temporada? | `health.growth` |
+| {month}: {pct} compared with the same month a year earlier. | {month}: {pct} comparado con el mismo mes de un año antes. | `health.growthLine` |
+| We need more than a year of data to compare the same time of year. | Necesitamos más de un año de datos para comparar la misma época del año. | `health.growthNeedMore` |
+| Your slow season | Su temporada baja | `health.slowSeason` |
+| Sales run slow in {months}, about {weeks} weeks a year. Those months run about {depth} below an average month. | Las ventas bajan en {months}, unas {weeks} semanas al año. Esos meses están cerca de {depth} por debajo de un mes promedio. | `health.slowSeasonLine` |
+| Cash cushion | Reserva de efectivo | `health.cushion` |
+| Monthly fixed costs | Gastos fijos al mes | `health.fixedCosts` |
+| Cash on hand | Efectivo disponible | `health.cashOnHand` |
+| Your cash covers about {weeks} weeks of the slow season. | Su efectivo cubre unas {weeks} semanas de la temporada baja. | `health.cushionLine` |
+| Optional. These numbers stay in your browser and are not saved. | Opcional. Estos números se quedan en su navegador y no se guardan. | `health.cushionHint` |
+| Sample bakery | Panadería de ejemplo | `sample.name` |
+| 20%-off weekend promo | Promoción de 20% de descuento en fin de semana | `sample.promoLabel` |
+| This is made-up data for a pretend bakery. | Son datos inventados para una panadería ficticia. | `sample.note` |
+| New Year's Day | Año Nuevo | `holiday.newYear` |
+| Martin Luther King Jr. Day | Día de Martin Luther King Jr. | `holiday.mlk` |
+| Presidents' Day | Día de los Presidentes | `holiday.presidents` |
+| Memorial Day | Día de los Caídos | `holiday.memorial` |
+| Juneteenth | Juneteenth | `holiday.juneteenth` |
+| Fourth of July | Cuatro de Julio | `holiday.july4` |
+| Labor Day | Día del Trabajo | `holiday.labor` |
+| Columbus Day | Día de Cristóbal Colón | `holiday.columbus` |
+| Veterans Day | Día de los Veteranos | `holiday.veterans` |
+| Thanksgiving | Día de Acción de Gracias | `holiday.thanksgiving` |
+| Christmas | Navidad | `holiday.christmas` |
+| Black Friday | Viernes Negro | `holiday.blackFriday` |
+| Christmas Eve | Nochebuena | `holiday.christmasEve` |
+| Valentine's Day | Día de San Valentín | `holiday.valentines` |
+| Mother's Day | Día de las Madres | `holiday.mothersDay` |
+| Other things we could not name | Otras cosas que no pudimos identificar | `piece.other` |
+| Please write a few words about what you changed. | Escriba unas palabras sobre lo que cambió. | `form.errorLabel` |
+| Please enter the date the change started. | Escriba la fecha en que empezó el cambio. | `form.errorStart` |
+| Please enter the date the change ended, or tick "Still going". | Escriba la fecha en que terminó el cambio, o marque "Sigue en marcha". | `form.errorEnd` |
+| Please tick at least one day. | Marque al menos un día. | `form.errorDays` |
+| Please give each event a name, a start date and an end date, with the end on or after the start. | Cada evento necesita un nombre, una fecha de inicio y una de fin, y la de fin no puede ser antes que la de inicio. | `form.errorEvent` |
+| Daily sales from {first} to {last}, between {min} and {max} a day. | Ventas diarias del {first} al {last}, entre {min} y {max} al día. | `chart.summary` |
+| The shaded band marks the change, {start} to {end}. | La franja sombreada marca el cambio, del {start} al {end}. | `chart.band` |
+| 90% range | Rango de 90% | `math.range` |
+| {lo} to {hi} | {lo} a {hi} | `math.rangeValue` |
+| Working it out... | Calculando... | `answer.working` |
+| Changes this size are common in random windows like yours (we tried {n}). | Cambios de este tamaño son comunes en períodos al azar como el suyo (probamos {n}). | `chance.common` |
+| No month has enough open days in both years to compare. | Ningún mes tiene suficientes días abiertos en ambos años para comparar. | `health.growthNoMonths` |
+| No months stand out as slow in your data. | Ningún mes destaca como bajo en sus datos. | `health.slowSeasonNone` |
+| We need at least 13 months of data to find your slow season. | Necesitamos al menos 13 meses de datos para encontrar su temporada baja. | `health.slowNeedMore` |
+| Compared with a year earlier | Comparado con un año antes | `health.deepenedTitle` |
+| {month}: {pct}. | {month}: {pct}. | `health.deepenedLine` |
+| Your slow-season sales cover your fixed costs. Your cash is a cushion for surprises. | Sus ventas de la temporada baja cubren sus gastos fijos. Su efectivo es un colchón para imprevistos. | `health.cushionCovered` |
+| Your cash covers about {weeks} weeks of fixed costs. This ignores sales. | Su efectivo cubre unas {weeks} semanas de gastos fijos. Esto no toma en cuenta las ventas. | `health.cushionFixedOnly` |
+| Without a full year of data we cannot find your slow season, so this uses your typical recent week of sales, {sales}. | Sin un año completo de datos no podemos encontrar su temporada baja, así que esto usa su semana reciente típica de ventas, {sales}. | `health.cushionFallback` |
+| Gross margin (percent, optional) | Margen bruto (porcentaje, opcional) | `health.grossMargin` |
+| Please enter cash on hand as a number above zero, like 5000. | Escriba el efectivo disponible como un número mayor que cero, por ejemplo 5000. | `health.errorCash` |
+| Please enter monthly fixed costs as a number above zero, like 4333. | Escriba los gastos fijos al mes como un número mayor que cero, por ejemplo 4333. | `health.errorFixed` |
+| Please enter a gross margin above 0 and up to 100, like 25. | Escriba un margen bruto mayor que 0 y hasta 100, por ejemplo 25. | `health.errorMargin` |
+| closed | cerrado | `health.closed` |
+| Typical sales by weekday: {list}. | Ventas típicas por día de la semana: {list}. | `health.weekSummary` |
+| {day} {median}, usual range {lo} to {hi} | {day} {median}, rango usual {lo} a {hi} | `health.weekDay` |
+| {day} closed | {day} cerrado | `health.weekClosed` |
+| Usual range | Rango usual | `health.weekBand` |
+| Sections | Secciones | `health.tabs` |
+| Your cash covers about 1 week of the slow season. | Su efectivo cubre cerca de 1 semana de la temporada baja. | `health.cushionLineOne` |
+| Your cash covers less than a week of the slow season. | Su efectivo cubre menos de una semana de la temporada baja. | `health.cushionLineLess` |
+| Your cash covers about 1 week of fixed costs. This ignores sales. | Su efectivo cubre cerca de 1 semana de gastos fijos. Esto no toma en cuenta las ventas. | `health.cushionFixedOnlyOne` |
+| Your cash covers less than a week of fixed costs. This ignores sales. | Su efectivo cubre menos de una semana de gastos fijos. Esto no toma en cuenta las ventas. | `health.cushionFixedOnlyLess` |
+| We did not find a clear slow season, so this uses your typical recent week of sales, {sales}. | No encontramos una temporada baja clara, así que esto usa su semana reciente típica de ventas, {sales}. | `health.cushionNoSlow` |
