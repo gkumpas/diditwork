@@ -1336,3 +1336,23 @@ details.try-shops > summary {
   font-weight: 700;
 }
 
+/* Did it pay? */
+.payoff-result {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--well);
+}
+
+.payoff-result p {
+  margin: 0.25rem 0;
+}
+
+.payoff-verdict {
+  font-weight: 700;
+}
+
+.payoff-verdict.pays {
+  color: var(--accent);
+}
+

@@ -366,5 +366,18 @@
   "plan.longer": "more than 12 weeks",
   "plan.read": "Running a change on some days and not others lets us compare them side by side, which often gets to an answer sooner. A change that builds slowly may take longer than this.",
   "plan.tooShort": "We need about five months of your sales to work this out.",
-  "plan.failed": "We could not work this out for this file."
+  "plan.failed": "We could not work this out for this file.",
+  "payoff.title": "Did it pay?",
+  "payoff.intro": "Sales are not profit. Two numbers turn this answer into money left over each week. They stay on this page.",
+  "payoff.cost": "What does the change cost you each week?",
+  "payoff.costHint": "Staff hours, discounts given away, ads. Enter 0 if nothing.",
+  "payoff.kept": "Of each $100 in sales, how many dollars are left after paying for the goods sold?",
+  "payoff.keptHint": "Your bookkeeper or your point-of-sale margin report can tell you. For example, 35.",
+  "payoff.errorCost": "Please enter a weekly cost of 0 or more, like 120.",
+  "payoff.errorKept": "Please enter a number above 0 and up to 100, like 35.",
+  "payoff.base": "Before the change, these days brought in about {base} a week.",
+  "payoff.result": "After the cost of goods and the change's own cost, the change leaves between {lo} and {hi} a week ({mid} at our middle estimate).",
+  "payoff.pays": "So it likely pays for itself.",
+  "payoff.doesNot": "So it likely does not pay for itself.",
+  "payoff.cantTell": "So we can't tell yet whether it pays for itself."
 }

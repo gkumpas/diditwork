@@ -61,3 +61,32 @@ describe('print or save as PDF', () => {
     expect(screen.getByRole('heading', { name: t('feedback.title') })).toBeTruthy();
   }, 30000);
 });
+
+describe('did it pay?', () => {
+  it('turns the answer into money left each week, in English and Spanish', async () => {
+    const { App } = await import('../../src/ui/App');
+    const { analyzeChange, stripAnswer } = await import('../../src/answer/analyze');
+    render(<App run={async (d, c) => stripAnswer(analyzeChange(d, c))} />);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(t('sample.name')) }));
+    fireEvent.click(screen.getByRole('button', { name: t('btn.check') }));
+    const cost = await screen.findByLabelText(t('payoff.cost'), {}, { timeout: 15000 });
+    expect(screen.queryByTestId('payoff-result')).toBeNull();
+    fireEvent.input(cost, { target: { value: '$50' } });
+    fireEvent.input(screen.getByLabelText(t('payoff.kept')), { target: { value: '60' } });
+    const result = screen.getByTestId('payoff-result');
+    expect(result.textContent).not.toMatch(/NaN|Infinity/);
+    expect(result.textContent).toMatch(/\$/);
+    setLang('es');
+    expect((await screen.findByTestId('payoff-result')).textContent).toContain('a la semana');
+  }, 30000);
+
+  it('flags a share above 100', async () => {
+    const { App } = await import('../../src/ui/App');
+    const { analyzeChange, stripAnswer } = await import('../../src/answer/analyze');
+    render(<App run={async (d, c) => stripAnswer(analyzeChange(d, c))} />);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(t('sample.name')) }));
+    fireEvent.click(screen.getByRole('button', { name: t('btn.check') }));
+    fireEvent.input(await screen.findByLabelText(t('payoff.kept'), {}, { timeout: 15000 }), { target: { value: '140' } });
+    expect(screen.getByText(t('payoff.errorKept'))).toBeTruthy();
+  }, 30000);
+});

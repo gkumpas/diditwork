@@ -367,5 +367,18 @@
   "plan.longer": "más de 12 semanas",
   "plan.read": "Hacer un cambio solo algunos días permite comparar lado a lado los días con y sin el cambio, y muchas veces se llega antes a una respuesta. Un cambio que crece poco a poco puede tardar más.",
   "plan.tooShort": "Necesitamos unos cinco meses de sus ventas para calcularlo.",
-  "plan.failed": "No pudimos calcularlo para este archivo."
+  "plan.failed": "No pudimos calcularlo para este archivo.",
+  "payoff.title": "¿Valió la pena?",
+  "payoff.intro": "Ventas no es lo mismo que ganancia. Dos números convierten esta respuesta en el dinero que queda cada semana. No salen de esta página.",
+  "payoff.cost": "¿Cuánto le cuesta el cambio cada semana?",
+  "payoff.costHint": "Horas de personal, descuentos que regala, anuncios. Escriba 0 si no cuesta nada.",
+  "payoff.kept": "De cada $100 en ventas, ¿cuántos dólares le quedan después de pagar la mercancía vendida?",
+  "payoff.keptHint": "Su contador o el informe de margen de su punto de venta se lo puede decir. Por ejemplo, 35.",
+  "payoff.errorCost": "Escriba un costo semanal de 0 o más, por ejemplo 120.",
+  "payoff.errorKept": "Escriba un número mayor que 0 y hasta 100, por ejemplo 35.",
+  "payoff.base": "Antes del cambio, estos días dejaban unos {base} a la semana en ventas.",
+  "payoff.result": "Después del costo de la mercancía y del costo del propio cambio, el cambio deja entre {lo} y {hi} a la semana ({mid} según nuestra estimación central).",
+  "payoff.pays": "Así que probablemente se paga solo.",
+  "payoff.doesNot": "Así que probablemente no se paga solo.",
+  "payoff.cantTell": "Así que todavía no podemos saber si se paga solo."
 }

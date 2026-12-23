@@ -8,6 +8,7 @@ import { fmtDate, fmtPct, fmtPctAbs, fmtPoints, t as tr, useT } from '../i18n/i1
 import { changeName } from './ChangeForm';
 import { MathPanel } from './MathPanel';
 import { Feedback } from './Feedback';
+import { Payoff } from './Payoff';
 import { SeriesChart } from './SeriesChart';
 import { demoKey, type Demo } from './practice';
 
@@ -168,6 +169,7 @@ export function AnswerView({ answer, change, data, demo = null }: Props) {
           </ul>
         ) : null}
       </section>
+      {shown ? <Payoff data={data} change={change} est={est} weekly={answer.outcome === 'weekly'} /> : null}
       {shown ? suggestion : null}
       {demo ? <Reveal demo={demo} lo={est.lo90Pct} hi={est.hi90Pct} pct={est.effectPct} shown={shown} cantTell={head.key === 'cantTell'} /> : null}
       <ReadingHelp />
