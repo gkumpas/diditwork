@@ -13,6 +13,8 @@ A static, browser-only web app that tells small shop owners whether a change
 
 ## Hosting
 
+The live site is https://diditwork.gkumpas.com, hosted on Netlify (project `diditwork-gk`). Netlify builds from this GitHub repo: every push to `main` runs `npm run build` and publishes `dist/`, using the settings in `netlify.toml`. Run the tests before pushing, because Netlify only builds; it does not run them.
+
 The build uses the default base path (`/`), so serve `dist/` from the root of a domain. To host under a subpath, set `base` in `vite.config.ts`.
 
 ## Privacy design
