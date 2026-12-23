@@ -39,7 +39,7 @@ Tests: on the bakery sample, +15% every day needs no more weeks than +5%; `tooSh
 UI: `Payoff.tsx` in AnswerView when the number is shown. Tests: the arithmetic on a hand case; the verdict at the boundaries; the UI shows money in both languages.
 
 ### Task 5: Promotion drafts
-`docs/promo/substack-did-it-work.md` (gk-writing-voice skill), `docs/promo/es-grupos-de-negocios.md`, `docs/promo/where-to-list.md`. Not committed until GK has read them? No: they are drafts in the repo's docs, which is public, so keep them out of git (`docs/promo/` in `.gitignore`) until GK says publish.
+`docs/promo/substack-did-it-work.md` (gk-writing-voice skill), `docs/promo/es-grupos-de-negocios.md`, `docs/promo/where-to-list.md`. The repo is public, so `docs/promo/` goes in `.gitignore` and the drafts stay out of git until GK says publish.
 
 ### Task 6: Verify and ship
 Full suite, build, build test, browser check (mobile), push, live check, then ask GK to turn on Netlify form detection.
