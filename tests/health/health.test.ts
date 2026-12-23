@@ -122,6 +122,24 @@ describe('yoyGrowth', () => {
   });
 });
 
+describe('yoyGrowth weighting', () => {
+  test('weights each weekday by the average of the two months\' counts; a weekday open in only one month is skipped', () => {
+    // June 2025 starts on a Sunday (five Sundays and Mondays, four Saturdays);
+    // June 2024 starts on a Saturday (five Saturdays and Sundays).
+    // 2025: Saturdays +50%, other days flat, Wednesdays closed. 2024: Wednesdays 300, others 100.
+    const data = makeData('2024-06-01', '2025-06-30', (d) => {
+      const w = weekday(d);
+      if (d >= '2025-01-01') return w === 3 ? 0 : w === 6 ? 150 : 100;
+      return w === 3 ? 300 : 100;
+    });
+    const g = yoyGrowth(data);
+    expect(g.map((r) => r.month)).toEqual(['2025-06']);
+    // Shared weekdays Sun..Tue, Thu..Sat with c = 5, 4.5, 4, 4, 4, 4.5 (sum 26); Saturday weight 4.5.
+    // cur = 21.5 * 100 + 4.5 * 150 = 2825; prev = 2600. Current-only weights give 7.69%, equal weights 8.33%.
+    expect(g[0].pct).toBeCloseTo(100 * (2825 / 2600 - 1), 9);
+  });
+});
+
 describe('slowSeason', () => {
   // Peak in winter, low in summer; small seeded noise; closed Mondays.
   const seasonal = (seed: number) => {
@@ -147,6 +165,28 @@ describe('slowSeason', () => {
     expect(s.slowWeeklySales).toBeLessThan(allWeekly);
   });
 
+  test('slowWeeklySales averages full Monday-to-Sunday weeks whose Thursday is in a slow month', () => {
+    const f = seasonal(4);
+    const data = makeData('2023-01-01', '2025-01-05', f);
+    const s = slowSeason(data)!;
+    const slow = new Set(s.months);
+    const weeksBy = (pick: (mon: ISODate) => ISODate) => {
+      const totals: number[] = [];
+      // 2023-01-02 is the first Monday; the last full week ends Sunday 2025-01-05.
+      for (let mon: ISODate = '2023-01-02'; addDays(mon, 6) <= data.last; mon = addDays(mon, 7)) {
+        if (!slow.has(Number(pick(mon).slice(5, 7)))) continue;
+        let t = 0;
+        for (let i = 0; i < 7; i++) t += data.days.find((r) => r.date === addDays(mon, i))?.sales ?? 0;
+        totals.push(t);
+      }
+      return totals.reduce((a, b) => a + b, 0) / totals.length;
+    };
+    const thursdayBased = weeksBy((mon) => addDays(mon, 3));
+    const mondayBased = weeksBy((mon) => mon);
+    expect(Math.abs(thursdayBased - mondayBased)).toBeGreaterThan(1); // the data tell the two rules apart
+    expect(s.slowWeeklySales).toBeCloseTo(thursdayBased, 6);
+  });
+
   test('deepened is present at 25+ months and reads a weekday-adjusted change', () => {
     // Same season, but the summer of 2024 runs 20% below the summer of 2023.
     const base = seasonal(3);
@@ -158,5 +198,15 @@ describe('slowSeason', () => {
       expect(r.pct).toBeGreaterThan(-22);
       expect(r.pct).toBeLessThan(-18);
     }
+  });
+
+  test('deepened omits a slow month whose year-earlier month is short, instead of pairing two years apart', () => {
+    // Three years; July 2023 is closed for its first 20 days, so July 2024 has no usable year-earlier month.
+    const base = seasonal(5);
+    const f = (d: ISODate) => (d >= '2023-07-01' && d <= '2023-07-20' ? 0 : base(d));
+    const s = slowSeason(makeData('2022-01-01', '2025-02-05', f))!;
+    expect(s.months).toContain(7);
+    expect(s.deepened).not.toBeNull();
+    expect(s.deepened!.map((r) => r.month)).toEqual(s.months.filter((m) => m !== 7));
   });
 });

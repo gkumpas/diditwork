@@ -2,7 +2,7 @@ import type { DailyData } from '../types';
 import { addDays } from '../data/parseDate';
 import { monthsCovered } from '../stats/design';
 import { fitBaseline, seasonEffect } from './baseline';
-import { daysByMonth, MIN_OPEN_DAYS, weekdayAdjustedChange } from './growth';
+import { daysByMonth, MIN_OPEN_DAYS, weekdayAdjustedChange, yearEarlier } from './growth';
 import { fullWeeks } from './weeks';
 
 export interface SlowSeason {
@@ -44,11 +44,15 @@ export function slowSeason(data: DailyData): SlowSeason | null {
     deepened = [];
     for (const m of months) {
       const suffix = `-${String(m).padStart(2, '0')}`;
+      // Latest occurrence with enough open days, compared only with the same month one year earlier.
       const keys = [...byMonth.keys()]
         .filter((k) => k.endsWith(suffix) && byMonth.get(k)!.length >= MIN_OPEN_DAYS)
         .sort();
-      if (keys.length < 2) continue;
-      const pct = weekdayAdjustedChange(byMonth.get(keys[keys.length - 1])!, byMonth.get(keys[keys.length - 2])!);
+      if (!keys.length) continue;
+      const latest = keys[keys.length - 1];
+      const prev = byMonth.get(yearEarlier(latest));
+      if (!prev || prev.length < MIN_OPEN_DAYS) continue;
+      const pct = weekdayAdjustedChange(byMonth.get(latest)!, prev);
       if (pct !== null) deepened.push({ month: m, pct });
     }
   }
