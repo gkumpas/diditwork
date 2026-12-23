@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import type { DailyData } from '../types';
 import { parseMoney } from '../data/guessColumns';
 import { monthsCovered } from '../stats/design';
@@ -36,10 +36,12 @@ export function HealthTab({ data }: { data: DailyData }) {
   const [gm, setGm] = useState('');
 
   const months = monthsCovered(data);
-  const week = typicalWeek(data);
-  const growth = months > 13 ? yoyGrowth(data).slice(-12) : null;
-  const slow = slowSeason(data);
+  const week = useMemo(() => (typicalWeek(data)), [data]);
+  const growth = useMemo(() => (months > 13 ? yoyGrowth(data).slice(-12) : null), [data, months]);
+  const slow = useMemo(() => (slowSeason(data)), [data]);
   const hasSlow = slow !== null && slow.months.length > 0;
+
+  const fallbackSales = useMemo(() => (hasSlow ? null : recentWeeklyMedian(data)), [data, hasSlow]);
 
   const cashN = positive(cash);
   const fixedN = positive(fixed);
@@ -48,19 +50,25 @@ export function HealthTab({ data }: { data: DailyData }) {
   const errFixed = fixed.trim() !== '' && fixedN === null;
   const errGm = gm.trim() !== '' && gmN === null;
 
+  // Whole weeks rounded down (a hair of float noise is forgiven), with one and less-than-one worded on their own.
+  const weeksLine = (weeks: number, key: string) => {
+    const whole = Math.floor(weeks + 1e-9);
+    if (whole < 1) return t(`${key}Less`);
+    return whole === 1 ? t(`${key}One`) : t(key, { weeks: whole });
+  };
+
   let cushion = null;
   if (cashN !== null && fixedN !== null && !errGm) {
-    const slowSales = hasSlow ? slow.slowWeeklySales : recentWeeklyMedian(data);
+    const slowSales = hasSlow ? slow.slowWeeklySales : (fallbackSales ?? 0);
     cushion = cashCushion({ cash: cashN, monthlyFixed: fixedN, grossMarginPct: gmN ?? undefined }, slowSales);
   }
-  const fallbackSales = hasSlow ? null : recentWeeklyMedian(data);
 
   return (
     <div class="health">
       <section class="card">
         <h2>{t('health.typicalWeek')}</h2>
         <p class="hint">{t('health.typicalWeekHint')}</p>
-        {week.length ? <WeekChart stats={week} title={t('health.typicalWeek')} /> : null}
+        {week.length ? <WeekChart stats={week} /> : null}
       </section>
 
       <section class="card">
@@ -131,11 +139,11 @@ export function HealthTab({ data }: { data: DailyData }) {
         </div>
         {cushion ? (
           <div aria-live="polite" class="cushion-result">
-            {cushion.kind === 'weeks' ? <p>{t('health.cushionLine', { weeks: Math.floor(cushion.weeks) })}</p> : null}
+            {cushion.kind === 'weeks' ? <p>{weeksLine(cushion.weeks, 'health.cushionLine')}</p> : null}
             {cushion.kind === 'covered' ? <p>{t('health.cushionCovered')}</p> : null}
-            {cushion.kind === 'fixedOnly' ? <p>{t('health.cushionFixedOnly', { weeks: Math.floor(cushion.weeks) })}</p> : null}
+            {cushion.kind === 'fixedOnly' ? <p>{weeksLine(cushion.weeks, 'health.cushionFixedOnly')}</p> : null}
             {cushion.kind !== 'fixedOnly' && fallbackSales !== null ? (
-              <p class="hint">{t('health.cushionFallback', { sales: fmtMoney(fallbackSales) })}</p>
+              <p class="hint">{t(slow === null ? 'health.cushionFallback' : 'health.cushionNoSlow', { sales: fmtMoney(fallbackSales) })}</p>
             ) : null}
           </div>
         ) : null}

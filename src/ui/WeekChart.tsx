@@ -5,7 +5,7 @@ export interface WeekDayStat { weekday: number; median: number; q25: number; q75
 /** Monday first, Sunday last. */
 export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
-const W = 600;
+const W = 350;
 const H = 180;
 const PAD_TOP = 8;
 const LABEL_H = 22;
@@ -16,7 +16,7 @@ const SLOT = W / 7;
  * band from the 25th to the 75th percentile, and a labeled "closed" slot for a
  * weekday with no open day in the window.
  */
-export function WeekChart({ stats, title }: { stats: WeekDayStat[]; title: string }) {
+export function WeekChart({ stats }: { stats: WeekDayStat[] }) {
   const t = useT();
   const byDay = new Map(stats.map((s) => [s.weekday, s]));
   const top = Math.max(1, ...stats.map((s) => (Math.max(s.q75, s.median))));
@@ -34,7 +34,6 @@ export function WeekChart({ stats, title }: { stats: WeekDayStat[]; title: strin
 
   return (
     <figure class="chart week-chart">
-      <figcaption>{title}</figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary}>
         {WEEK_ORDER.map((wd, i) => {
           const s = byDay.get(wd);

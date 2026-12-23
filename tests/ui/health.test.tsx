@@ -7,6 +7,8 @@ import { sampleBakery } from '../../src/sample/bakery';
 import { yoyGrowth } from '../../src/health/growth';
 import { slowSeason } from '../../src/health/slowSeason';
 import { recentWeeklyMedian } from '../../src/health/cashCushion';
+import { monthsCovered } from '../../src/stats/design';
+import { addDays } from '../../src/data/parseDate';
 import { t, setLang, fmtMoney, fmtMonth } from '../../src/i18n/i18n';
 import type { DailyData } from '../../src/types';
 
@@ -84,6 +86,29 @@ describe('health check with the sample bakery', () => {
     expect(screen.getByText(t('health.cushionFixedOnly', { weeks: 5 }))).toBeTruthy();
     type(t('health.cashOnHand'), '5900');
     expect(screen.getByText(t('health.cushionFixedOnly', { weeks: 5 }))).toBeTruthy();
+    type(t('health.cashOnHand'), '5960'); // 5.96 weeks still reads as 5
+    expect(screen.getByText(t('health.cushionFixedOnly', { weeks: 5 }))).toBeTruthy();
+  });
+
+  it('words one week and less than a week on their own, never "1 weeks" or "0 weeks"', () => {
+    const { container } = render(<HealthTab data={full} />);
+    type(t('health.fixedCosts'), '20000'); // about $4,615 a week
+    type(t('health.grossMargin'), '25');
+    type(t('health.cashOnHand'), '5000');
+    expect(screen.getByText(t('health.cushionLineOne'))).toBeTruthy();
+    type(t('health.cashOnHand'), '100');
+    expect(screen.getByText(t('health.cushionLineLess'))).toBeTruthy();
+    type(t('health.grossMargin'), '');
+    expect(screen.getByText(t('health.cushionFixedOnlyLess'))).toBeTruthy();
+    type(t('health.cashOnHand'), '5000');
+    expect(screen.getByText(t('health.cushionFixedOnlyOne'))).toBeTruthy();
+    expect(container.textContent).not.toMatch(/\b[01] weeks/);
+  });
+
+  it('the chart has no caption repeating the section heading', () => {
+    const { container } = render(<HealthTab data={full} />);
+    expect(container.querySelector('.week-chart figcaption')).toBeNull();
+    expect(screen.getAllByText(t('health.typicalWeek')).length).toBe(1);
   });
 });
 
@@ -119,6 +144,10 @@ describe('cash input validation', () => {
 describe('under 13 months', () => {
   const short = upTo('2024-10-31');
 
+  it('the cut really is under 13 months', () => {
+    expect(monthsCovered(short)).toBeLessThan(13);
+  });
+
   it('replaces the slow-season block and the growth list with needs-more-data copy', () => {
     const { container } = render(<HealthTab data={short} />);
     expect(screen.getByText(t('health.slowNeedMore'))).toBeTruthy();
@@ -135,10 +164,28 @@ describe('under 13 months', () => {
   });
 });
 
+describe('a full year with no slow months', () => {
+  // Flat sales every day for 14 months: nothing stands out as slow.
+  const first = '2024-01-01';
+  const days = Array.from({ length: 427 }, (_, i) => ({ date: addDays(first, i), sales: 1000 }));
+  const flat: DailyData = { days, closed: [], nonPositive: [], gaps: [], first, last: days[days.length - 1].date };
+
+  it('uses the no-slow-season note, not the under-a-year note', () => {
+    expect(monthsCovered(flat)).toBeGreaterThanOrEqual(13);
+    expect(slowSeason(flat)!.months.length).toBe(0);
+    render(<HealthTab data={flat} />);
+    type(t('health.cashOnHand'), '5000');
+    type(t('health.fixedCosts'), '4333.33');
+    type(t('health.grossMargin'), '25');
+    expect(screen.getByText(t('health.cushionNoSlow', { sales: fmtMoney(recentWeeklyMedian(flat)) }))).toBeTruthy();
+    expect(screen.queryByText(/Without a full year/)).toBeNull();
+  });
+});
+
 describe('privacy', () => {
   it('never writes the inputs to storage, cookies or the URL', () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
-    const session = vi.spyOn(Storage.prototype, 'removeItem');
+    const sessionSet = vi.spyOn(window.sessionStorage, 'setItem');
     const push = vi.spyOn(window.history, 'pushState');
     const replace = vi.spyOn(window.history, 'replaceState');
     render(<HealthTab data={full} />);
@@ -146,7 +193,7 @@ describe('privacy', () => {
     type(t('health.fixedCosts'), '4333.33');
     type(t('health.grossMargin'), '25');
     expect(setItem).not.toHaveBeenCalled();
-    expect(session).not.toHaveBeenCalled();
+    expect(sessionSet).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();
     expect(document.cookie).toBe('');

@@ -174,5 +174,10 @@
   "health.weekDay": "{day} {median}, rango usual {lo} a {hi}",
   "health.weekClosed": "{day} cerrado",
   "health.weekBand": "Rango usual",
-  "health.tabs": "Secciones"
+  "health.tabs": "Secciones",
+  "health.cushionLineOne": "Su efectivo cubre cerca de 1 semana de la temporada baja.",
+  "health.cushionLineLess": "Su efectivo cubre menos de una semana de la temporada baja.",
+  "health.cushionFixedOnlyOne": "Su efectivo cubre cerca de 1 semana de gastos fijos. Esto no toma en cuenta las ventas.",
+  "health.cushionFixedOnlyLess": "Su efectivo cubre menos de una semana de gastos fijos. Esto no toma en cuenta las ventas.",
+  "health.cushionNoSlow": "No encontramos una temporada baja clara, así que esto usa su semana reciente típica de ventas, {sales}."
 }

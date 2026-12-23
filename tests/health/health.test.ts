@@ -37,13 +37,13 @@ function makeData(first: ISODate, last: ISODate, f: (d: ISODate) => number): Dai
 const angle = (d: ISODate) => (2 * Math.PI * daysBetween(`${d.slice(0, 4)}-01-01`, d)) / 365.25;
 
 describe('cashCushion', () => {
-  test('cushion weeks', () => expect(cashCushion({ cash: 5000, monthlyFixed: 52000 / 12, grossMarginPct: 25 }, 3000)).toEqual({ kind: 'weeks', weeks: 20 }));
+  test('cushion weeks', () => expect(cashCushion({ cash: 5000, monthlyFixed: 52000 / 12, grossMarginPct: 25 }, 3000)).toEqual({ kind: 'weeks', weeks: expect.closeTo(20, 6) }));
   test('cushion covered', () => expect(cashCushion({ cash: 5000, monthlyFixed: 52000 / 12, grossMarginPct: 40 }, 3000)).toEqual({ kind: 'covered' }));
-  test('cushion fixed only', () => expect(cashCushion({ cash: 5000, monthlyFixed: 52000 / 12 }, 3000)).toEqual({ kind: 'fixedOnly', weeks: 5 }));
+  test('cushion fixed only', () => expect(cashCushion({ cash: 5000, monthlyFixed: 52000 / 12 }, 3000)).toEqual({ kind: 'fixedOnly', weeks: expect.closeTo(5, 6) }));
   test('a shortfall of exactly zero counts as covered', () =>
     expect(cashCushion({ cash: 5000, monthlyFixed: 52000 / 12, grossMarginPct: 100 / 3 }, 3000)).toEqual({ kind: 'covered' }));
   test('weeks round to one decimal', () =>
-    expect(cashCushion({ cash: 1000, monthlyFixed: 52000 / 12 }, 0)).toEqual({ kind: 'fixedOnly', weeks: 1 }));
+    expect(cashCushion({ cash: 1000, monthlyFixed: 52000 / 12 }, 0)).toEqual({ kind: 'fixedOnly', weeks: expect.closeTo(1, 6) }));
 });
 
 describe('recentWeeklyMedian', () => {

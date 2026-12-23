@@ -3,21 +3,19 @@ import { fullWeeks, quantileSorted } from './weeks';
 
 export type Cushion = { kind: 'weeks'; weeks: number } | { kind: 'covered' } | { kind: 'fixedOnly'; weeks: number };
 
-const round1 = (x: number) => Math.round(x * 10) / 10;
-
 /**
- * How long cash lasts through the slow season, in weekly units. With a gross
+ * How long cash lasts (unrounded weeks; the screen rounds down) through the slow season, in weekly units. With a gross
  * margin: weeks = cash / (weekly fixed costs - slow-season weekly gross profit),
  * or 'covered' when that shortfall is zero or less. Without a margin: weeks of
  * fixed costs the cash covers, ignoring sales.
  */
 export function cashCushion(i: { cash: number; monthlyFixed: number; grossMarginPct?: number }, slowWeeklySales: number): Cushion {
   const weeklyFixed = (i.monthlyFixed * 12) / 52;
-  if (i.grossMarginPct === undefined) return { kind: 'fixedOnly', weeks: round1(i.cash / weeklyFixed) };
+  if (i.grossMarginPct === undefined) return { kind: 'fixedOnly', weeks: i.cash / weeklyFixed };
   const shortfall = weeklyFixed - (slowWeeklySales * i.grossMarginPct) / 100;
   // Treat a shortfall within rounding noise of zero as zero.
   if (shortfall <= 1e-9 * Math.max(1, weeklyFixed)) return { kind: 'covered' };
-  return { kind: 'weeks', weeks: round1(i.cash / shortfall) };
+  return { kind: 'weeks', weeks: i.cash / shortfall };
 }
 
 /** Median of the last 12 full Monday-to-Sunday weekly totals: the cushion's fallback when there is no slow season. */

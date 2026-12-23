@@ -173,5 +173,10 @@
   "health.weekDay": "{day} {median}, usual range {lo} to {hi}",
   "health.weekClosed": "{day} closed",
   "health.weekBand": "Usual range",
-  "health.tabs": "Sections"
+  "health.tabs": "Sections",
+  "health.cushionLineOne": "Your cash covers about 1 week of the slow season.",
+  "health.cushionLineLess": "Your cash covers less than a week of the slow season.",
+  "health.cushionFixedOnlyOne": "Your cash covers about 1 week of fixed costs. This ignores sales.",
+  "health.cushionFixedOnlyLess": "Your cash covers less than a week of fixed costs. This ignores sales.",
+  "health.cushionNoSlow": "We did not find a clear slow season, so this uses your typical recent week of sales, {sales}."
 }
