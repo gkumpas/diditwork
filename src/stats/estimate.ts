@@ -33,17 +33,7 @@ export const DAILY_LAGS = 7;
  * repeated; a rank-deficient change column throws the RankError.
  */
 export function estimateFromDesign(d: Design, maxLags: number): Estimate {
-  let cur = d;
-  let fit: OlsFit;
-  for (;;) {
-    try {
-      fit = ols(cur.X, cur.y);
-      break;
-    } catch (e) {
-      if (!(e instanceof RankError) || e.column === cur.changeCol) throw e;
-      cur = dropColumn(cur, e.column);
-    }
-  }
+  const { fit, design: cur } = fitDroppingRedundant(d);
 
   const c = cur.changeCol;
   const beta = fit.beta[c];
@@ -76,6 +66,23 @@ export function estimateFromDesign(d: Design, maxLags: number): Estimate {
 export function estimateChange(data: DailyData, change: ChangeSpec, includePostEnd = false): Estimate {
   const d = buildDesign(data.days, change, change.otherEvents, designOptionsFor(data), includePostEnd);
   return estimateFromDesign(d, DAILY_LAGS);
+}
+
+/**
+ * OLS on the design, dropping each rank-deficient column other than the change
+ * column and refitting until the fit succeeds. A rank-deficient change column
+ * throws the RankError. A design with no change column has changeCol -1.
+ */
+export function fitDroppingRedundant(d: Design): { fit: OlsFit; design: Design } {
+  let cur = d;
+  for (;;) {
+    try {
+      return { fit: ols(cur.X, cur.y), design: cur };
+    } catch (e) {
+      if (!(e instanceof RankError) || e.column === cur.changeCol) throw e;
+      cur = dropColumn(cur, e.column);
+    }
+  }
 }
 
 function dropColumn(d: Design, j: number): Design {
