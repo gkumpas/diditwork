@@ -33,6 +33,23 @@ export function designOptionsFor(data: DailyData): DesignOptions {
   return { seasonMode, quadratic: daysBetween(data.first, data.last) > 730, originDate: data.first };
 }
 
+/**
+ * Value of a season column ('m2'..'m12', 'sin1', 'cos1', 'sin2', 'cos2') on a date,
+ * using 0-based day of year over 365.25 for the sine and cosine terms.
+ */
+export function seasonColumnValue(name: string, d: ISODate): number {
+  const month = /^m(\d+)$/.exec(name);
+  if (month) return Number(d.slice(5, 7)) === Number(month[1]) ? 1 : 0;
+  const angle = (2 * Math.PI * daysBetween(`${d.slice(0, 4)}-01-01`, d)) / DAYS_PER_YEAR;
+  switch (name) {
+    case 'sin1': return Math.sin(angle);
+    case 'cos1': return Math.cos(angle);
+    case 'sin2': return Math.sin(2 * angle);
+    case 'cos2': return Math.cos(2 * angle);
+    default: throw new Error(`Not a season column: ${name}`);
+  }
+}
+
 type Col = Design['cols'][number] & { value: (date: ISODate) => number };
 
 /**
@@ -59,16 +76,12 @@ export function buildDesign(
 
   if (opts.seasonMode === 'months') {
     for (let m = 2; m <= 12; m++) {
-      cols.push({ name: `m${m}`, component: 'season', value: (d) => (Number(d.slice(5, 7)) === m ? 1 : 0) });
+      cols.push({ name: `m${m}`, component: 'season', value: (d) => seasonColumnValue(`m${m}`, d) });
     }
   } else if (opts.seasonMode === 'fourier') {
-    const angle = (d: ISODate) => (2 * Math.PI * daysBetween(`${d.slice(0, 4)}-01-01`, d)) / DAYS_PER_YEAR;
-    cols.push(
-      { name: 'sin1', component: 'season', value: (d) => Math.sin(angle(d)) },
-      { name: 'cos1', component: 'season', value: (d) => Math.cos(angle(d)) },
-      { name: 'sin2', component: 'season', value: (d) => Math.sin(2 * angle(d)) },
-      { name: 'cos2', component: 'season', value: (d) => Math.cos(2 * angle(d)) },
-    );
+    for (const name of ['sin1', 'cos1', 'sin2', 'cos2']) {
+      cols.push({ name, component: 'season', value: (d) => seasonColumnValue(name, d) });
+    }
   }
 
   const trend = (d: ISODate) => daysBetween(opts.originDate, d) / DAYS_PER_YEAR;
