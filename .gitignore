@@ -6,3 +6,7 @@ dist/
 
 # Promotion drafts: GK reads them before anything is published.
 docs/promo/
+
+# Classroom answer keys stay out of the public repo
+docs/classroom/en/answer-key.*
+docs/classroom/es/clave-de-respuestas.*

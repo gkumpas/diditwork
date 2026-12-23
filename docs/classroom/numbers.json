@@ -1,0 +1,183 @@
+{
+ "_note": "What the tool shows for each practice shop with the change the Guide fills in. tests/practice/classroom.test.ts reruns the analysis and fails if these stop matching. Rebuild the Word files with tools/classroom_docs.mjs after any change.",
+ "taqueria": {
+  "raw": 8.12,
+  "est": [
+   12.61,
+   10.71,
+   14.54
+  ],
+  "label": "fairlySure",
+  "headline": "yesUp",
+  "truth": 12,
+  "plan": {
+   "rows": [
+    {
+     "pattern": "every",
+     "sizePct": 5,
+     "weeks": 4
+    },
+    {
+     "pattern": "every",
+     "sizePct": 10,
+     "weeks": 4
+    },
+    {
+     "pattern": "every",
+     "sizePct": 15,
+     "weeks": 4
+    },
+    {
+     "pattern": "alternate",
+     "sizePct": 5,
+     "weeks": 8
+    },
+    {
+     "pattern": "alternate",
+     "sizePct": 10,
+     "weeks": 4
+    },
+    {
+     "pattern": "alternate",
+     "sizePct": 15,
+     "weeks": 4
+    }
+   ]
+  }
+ },
+ "flowers": {
+  "raw": 5.98,
+  "est": [
+   0.7,
+   -1.51,
+   2.95
+  ],
+  "label": "cantTell",
+  "headline": "littleOrNone",
+  "truth": 0,
+  "plan": {
+   "rows": [
+    {
+     "pattern": "every",
+     "sizePct": 5,
+     "weeks": 4
+    },
+    {
+     "pattern": "every",
+     "sizePct": 10,
+     "weeks": 4
+    },
+    {
+     "pattern": "every",
+     "sizePct": 15,
+     "weeks": 4
+    },
+    {
+     "pattern": "alternate",
+     "sizePct": 5,
+     "weeks": 8
+    },
+    {
+     "pattern": "alternate",
+     "sizePct": 10,
+     "weeks": 4
+    },
+    {
+     "pattern": "alternate",
+     "sizePct": 15,
+     "weeks": 4
+    }
+   ]
+  }
+ },
+ "panaderia": {
+  "raw": -11.5,
+  "est": [
+   -16.47,
+   -18.73,
+   -14.14
+  ],
+  "label": "fairlySure",
+  "headline": "noDown",
+  "truth": -18,
+  "plan": {
+   "rows": [
+    {
+     "pattern": "every",
+     "sizePct": 5,
+     "weeks": null
+    },
+    {
+     "pattern": "every",
+     "sizePct": 10,
+     "weeks": 4
+    },
+    {
+     "pattern": "every",
+     "sizePct": 15,
+     "weeks": 4
+    },
+    {
+     "pattern": "alternate",
+     "sizePct": 5,
+     "weeks": 8
+    },
+    {
+     "pattern": "alternate",
+     "sizePct": 10,
+     "weeks": 4
+    },
+    {
+     "pattern": "alternate",
+     "sizePct": 15,
+     "weeks": 4
+    }
+   ]
+  }
+ },
+ "foodtruck": {
+  "raw": 3.57,
+  "est": [
+   1.96,
+   -9.58,
+   14.97
+  ],
+  "label": "cantTell",
+  "headline": "cantTell",
+  "truth": 5,
+  "plan": {
+   "rows": [
+    {
+     "pattern": "every",
+     "sizePct": 5,
+     "weeks": null
+    },
+    {
+     "pattern": "every",
+     "sizePct": 10,
+     "weeks": null
+    },
+    {
+     "pattern": "every",
+     "sizePct": 15,
+     "weeks": null
+    },
+    {
+     "pattern": "alternate",
+     "sizePct": 5,
+     "weeks": null
+    },
+    {
+     "pattern": "alternate",
+     "sizePct": 10,
+     "weeks": null
+    },
+    {
+     "pattern": "alternate",
+     "sizePct": 15,
+     "weeks": null
+    }
+   ]
+  }
+ }
+}
