@@ -7,7 +7,10 @@ import { useT } from '../i18n/i18n';
 import { AnswerView } from './AnswerView';
 import { ChangeForm } from './ChangeForm';
 import { ImportStep } from './ImportStep';
+import { HealthTab } from './HealthTab';
 import { LanguageSwitch } from './LanguageSwitch';
+
+const TABS = ['answer', 'health'] as const;
 
 type Result = { answer: Answer; change: ChangeSpec } | { failed: true };
 
@@ -22,6 +25,7 @@ export function App({ run = runAnalysis }: { run?: typeof runAnalysis }) {
   const [dataVersion, setDataVersion] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<'answer' | 'health'>('answer');
   const request = useRef(0);
   const answerRef = useRef<HTMLHeadingElement>(null);
 
@@ -40,6 +44,7 @@ export function App({ run = runAnalysis }: { run?: typeof runAnalysis }) {
     setDataVersion((v) => v + 1);
     setResult(null);
     setBusy(false);
+    if (!d) setTab('answer');
   };
 
   const onSubmit = (change: ChangeSpec) => {
@@ -69,25 +74,51 @@ export function App({ run = runAnalysis }: { run?: typeof runAnalysis }) {
         <p class="tagline">{t('app.tagline')}</p>
       </header>
       <main>
-        {busy || result ? (
-          <section class="card answer-card" aria-live="polite" aria-busy={busy}>
-            <h2 ref={answerRef} tabIndex={-1}>
-              {t('step.answer')}
-            </h2>
-            {busy ? <p class="working">{t('answer.working')}</p> : null}
-            {result && 'failed' in result ? (
-              <p class="error" role="alert">
-                {t('error.analysisFailed')}
-              </p>
-            ) : null}
-            {result && 'answer' in result && data ? (
-              <AnswerView answer={result.answer} change={result.change} data={data} />
-            ) : null}
-          </section>
-        ) : null}
-        <ImportStep data={data} sample={sample} onData={onData} />
         {data ? (
-          <ChangeForm key={dataVersion} initial={sample ? samplePromo : null} busy={busy} onSubmit={onSubmit} />
+          <div class="tabs" role="tablist" aria-label={t('health.tabs')}>
+            {TABS.map((k) => (
+              <button
+                type="button"
+                role="tab"
+                key={k}
+                id={`tab-${k}`}
+                aria-selected={tab === k}
+                aria-controls={`panel-${k}`}
+                onClick={() => {
+                  setTab(k);
+                }}
+              >
+                {t(`tab.${k}`)}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <div role={data ? 'tabpanel' : undefined} id="panel-answer" aria-labelledby={data ? 'tab-answer' : undefined} hidden={tab !== 'answer'}>
+          {busy || result ? (
+            <section class="card answer-card" aria-live="polite" aria-busy={busy}>
+              <h2 ref={answerRef} tabIndex={-1}>
+                {t('step.answer')}
+              </h2>
+              {busy ? <p class="working">{t('answer.working')}</p> : null}
+              {result && 'failed' in result ? (
+                <p class="error" role="alert">
+                  {t('error.analysisFailed')}
+                </p>
+              ) : null}
+              {result && 'answer' in result && data ? (
+                <AnswerView answer={result.answer} change={result.change} data={data} />
+              ) : null}
+            </section>
+          ) : null}
+          <ImportStep data={data} sample={sample} onData={onData} />
+          {data ? (
+            <ChangeForm key={dataVersion} initial={sample ? samplePromo : null} busy={busy} onSubmit={onSubmit} />
+          ) : null}
+        </div>
+        {data && tab === 'health' ? (
+          <div role="tabpanel" id="panel-health" aria-labelledby="tab-health">
+            <HealthTab data={data} />
+          </div>
         ) : null}
       </main>
       <footer class="privacy">

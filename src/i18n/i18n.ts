@@ -76,3 +76,12 @@ export function fmtDate(d: ISODate): string {
     new Date(Date.UTC(y, m - 1, day)),
   );
 }
+
+/** Month name for a 1-based month; with a year, "Mar 2025". */
+export function fmtMonth(month: number, year?: number): string {
+  return new Intl.DateTimeFormat(LOCALE[getLang()], {
+    month: year === undefined ? 'long' : 'short',
+    year: year === undefined ? undefined : 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year ?? 2001, month - 1, 1)));
+}
