@@ -333,5 +333,14 @@
   "pos.sheet.note": "A header row such as Date and Sales helps. Days with no sales can be left out or entered as 0.",
   "data.mixedFiles": "These files have different columns, so they may be different reports. Load one at a time, or export the same report for each period.",
   "data.overlap": "{n} days were in more than one file. We counted each of those days once.",
-  "data.daysAcross": "This file has the days across the top, one per column. Export the report with one row per day or per sale instead. Where do I get this file? (below) shows how."
+  "data.daysAcross": "This file has the days across the top, one per column. Export the report with one row per day or per sale instead. Where do I get this file? (below) shows how.",
+  "hero.title": "A plain before-and-after can mislead you",
+  "hero.example": "Taquería El Sol started a happy hour on Tuesdays, Wednesdays and Thursdays.",
+  "hero.posSays": "Sales after vs. before",
+  "hero.weSay": "Did It Work?",
+  "hero.range": "likely between {lo} and {hi}",
+  "hero.why": "Happy hour runs on slow weekdays, so the plain comparison mixes the change up with which days it covers. We take out weekdays, the time of year and the shop's own growth first.",
+  "hero.cantTell": "When your sales are too bumpy to tell, we say so instead of guessing.",
+  "hero.promises": "Free. English and Spanish. No account. Your sales stay on your phone or computer.",
+  "hero.try": "Open this example"
 }

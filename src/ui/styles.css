@@ -1112,3 +1112,105 @@ details.try-shops > summary {
   color: var(--accent);
   font-weight: 600;
 }
+
+/* First screen: the same change measured two ways */
+.compare h2 {
+  margin-bottom: 0.25rem;
+}
+
+.compare-example {
+  color: var(--ink-2);
+  margin-top: 0;
+}
+
+.compare-rows {
+  margin: 1rem 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.compare-line {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 11rem) 1fr;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.compare-line dt {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.compare-line.ours dt {
+  color: var(--accent);
+}
+
+.compare-line dd {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 4.25rem 1fr;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.compare-num {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-line.plain .compare-num {
+  color: var(--muted);
+}
+
+.compare-line.ours .compare-num {
+  color: var(--accent);
+}
+
+.compare-track {
+  position: relative;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.compare-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  outline: 1px solid var(--accent);
+}
+
+.compare-dot {
+  position: absolute;
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  margin: -0.5rem 0 0 -0.5rem;
+  border-radius: 50%;
+  background: var(--muted);
+  border: 2px solid var(--paper);
+}
+
+.compare-line.ours .compare-dot {
+  background: var(--accent);
+}
+
+.compare-range {
+  grid-column: 2;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+
+.compare-promises {
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .compare-line {
+    grid-template-columns: 1fr;
+  }
+}

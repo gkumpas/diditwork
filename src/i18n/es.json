@@ -334,5 +334,14 @@
   "pos.sheet.note": "Ayuda una fila de títulos como Fecha y Ventas. Los días sin ventas puede dejarlos fuera o poner 0.",
   "data.mixedFiles": "Estos archivos tienen columnas distintas, así que pueden ser informes distintos. Cárguelos de uno en uno, o exporte el mismo informe para cada periodo.",
   "data.overlap": "{n} días estaban en más de un archivo. Contamos cada uno de esos días una sola vez.",
-  "data.daysAcross": "Este archivo tiene los días a lo ancho, uno por columna. Exporte el informe con una fila por día o por venta. ¿De dónde saco este archivo? (abajo) le explica cómo."
+  "data.daysAcross": "Este archivo tiene los días a lo ancho, uno por columna. Exporte el informe con una fila por día o por venta. ¿De dónde saco este archivo? (abajo) le explica cómo.",
+  "hero.title": "Un simple antes y después lo puede engañar",
+  "hero.example": "La Taquería El Sol empezó una hora feliz los martes, miércoles y jueves.",
+  "hero.posSays": "Ventas después vs. antes",
+  "hero.weSay": "¿Funcionó?",
+  "hero.range": "probablemente entre {lo} y {hi}",
+  "hero.why": "La hora feliz cae en días flojos de la semana, así que la comparación simple mezcla el cambio con los días que cubre. Nosotros quitamos primero los días de la semana, la época del año y el crecimiento del propio negocio.",
+  "hero.cantTell": "Cuando sus ventas varían demasiado para saberlo, se lo decimos en vez de adivinar.",
+  "hero.promises": "Gratis. En inglés y español. Sin cuenta. Sus ventas se quedan en su teléfono o computadora.",
+  "hero.try": "Abrir este ejemplo"
 }

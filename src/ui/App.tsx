@@ -11,6 +11,7 @@ import { ImportStep } from './ImportStep';
 import { HealthTab } from './HealthTab';
 import { LanguageSwitch } from './LanguageSwitch';
 import { Guide } from './Guide';
+import { Compare } from './Compare';
 
 const TABS = ['answer', 'health'] as const;
 
@@ -127,6 +128,13 @@ export function App({ run = runAnalysis }: { run?: typeof runAnalysis }) {
               </button>
             ))}
           </div>
+        ) : null}
+        {!data && !result && !busy ? (
+          <Compare
+            onTry={() => {
+              setPendingDemo('taqueria');
+            }}
+          />
         ) : null}
         {tab === 'answer' ? <Progress step={result || busy ? 3 : data ? 2 : 1} /> : null}
         <div role={data ? 'tabpanel' : undefined} id="panel-answer" aria-labelledby={data ? 'tab-answer' : undefined} hidden={tab !== 'answer'}>

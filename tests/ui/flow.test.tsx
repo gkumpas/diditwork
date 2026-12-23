@@ -422,3 +422,17 @@ describe('series chart', () => {
     }
   });
 });
+
+describe('the first screen', () => {
+  it('compares a plain before/after with this answer, and opens the example', async () => {
+    render(<App run={realRun} />);
+    const card = screen.getByRole('region', { name: t('hero.title') });
+    expect(card.textContent).toContain(fmtPct(8));
+    expect(card.textContent).toContain(fmtPct(13));
+    expect(card.textContent).toContain(t('hero.range', { lo: fmtPct(11), hi: fmtPct(15) }));
+    fireEvent.click(screen.getByRole('button', { name: t('hero.try') }));
+    const shop = t('guide.practice.taqueria.name');
+    expect(await screen.findByText(t('data.practiceNote', { shop }), {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: t('hero.title') })).toBeNull();
+  });
+});
