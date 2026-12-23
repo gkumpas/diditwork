@@ -3,3 +3,6 @@ dist/
 .venv/
 .superpowers/
 .DS_Store
+
+# Promotion drafts: GK reads them before anything is published.
+docs/promo/
