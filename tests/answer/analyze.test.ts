@@ -87,6 +87,32 @@ describe('refusals', () => {
     expect(nonFinite(a)).toEqual([]);
   });
 
+  test('weekly route with more events than weeks gives cannotSeparate, not a crash', () => {
+    // 18 Monday-to-Sunday weeks, open days changed from week 10; 17 one-week events on distinct weeks,
+    // so intercept + trend + 17 events + change is 20 columns on 18 rows.
+    const d = simulate('2024-01-01', addDays('2024-01-01', 18 * 7 - 1));
+    const otherEvents = Array.from({ length: 17 }, (_, i) => {
+      const start = addDays('2024-01-01', 7 * i);
+      return { label: `event ${i}`, start, end: addDays(start, 6) };
+    });
+    const a = analyzeChange(d, spec(addDays('2024-01-01', 63), null, ALL, { changesOpenDays: true, otherEvents }));
+    expect(a.status).toBe('refused');
+    expect(a.refusal?.reason).toBe('cannotSeparate');
+    expect(nonFinite(a)).toEqual([]);
+  });
+
+  test('daily route with more columns than open days gives cannotSeparate, not a crash', () => {
+    // 35 open days: 28 before and 7 during, plus 30 one-day events before the change.
+    const d = simulate('2024-02-01', '2024-03-06');
+    const otherEvents = Array.from({ length: 30 }, (_, i) => {
+      const day = addDays('2024-02-01', i);
+      return { label: `event ${i}`, start: day, end: day };
+    });
+    const a = analyzeChange(d, spec('2024-02-29', '2024-03-06', ALL, { otherEvents }));
+    expect(a.status).toBe('refused');
+    expect(a.refusal?.reason).toBe('cannotSeparate');
+  });
+
   test('a change exactly matching an event cannot be separated', () => {
     const [d, c] = cases.cannotSeparate;
     expect(analyzeChange(d, c).refusal).toEqual({ reason: 'cannotSeparate', have: 0, need: 0 });

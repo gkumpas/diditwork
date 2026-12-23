@@ -2,6 +2,7 @@ import type { ChangeSpec, DailyData, DayRow, ISODate } from '../types';
 import { daysBetween, weekday } from '../data/parseDate';
 import { buildDesign, designOptionsFor, monthsCovered, type Design } from './design';
 import { estimateChange, fitDroppingRedundant, type Estimate } from './estimate';
+import { TooFewRowsError, type OlsFit } from './linalg';
 
 export const REFUSAL_REASONS = [
   'tooFewBefore',
@@ -149,7 +150,8 @@ function touchesRetailSeason(start: ISODate, end: ISODate): boolean {
 /**
  * How far (in %) the 28 open days before the change ran below a model fitted
  * without them and without the change window. Null when there are fewer than
- * 28 days before the change or fewer than 28 rows to fit on.
+ * 28 days before the change, fewer than 28 rows to fit on, or fewer rows than
+ * the model has columns.
  */
 function bouncePctBelow(data: DailyData, change: ChangeSpec, end: ISODate): number | null {
   const pre = data.days.filter((r) => r.date < change.start);
@@ -172,7 +174,14 @@ function bouncePctBelow(data: DailyData, change: ChangeSpec, end: ISODate): numb
     cols: full.cols,
     changeCol: -1,
   };
-  const { fit, design } = fitDroppingRedundant(fitDesign);
+  let fitted: { fit: OlsFit; design: Design };
+  try {
+    fitted = fitDroppingRedundant(fitDesign);
+  } catch (e) {
+    if (e instanceof TooFewRowsError) return null; // too little data around the dip to predict it
+    throw e;
+  }
+  const { fit, design } = fitted;
   const idx = design.cols.map((c) => full.cols.findIndex((f) => f.name === c.name));
 
   let actual = 0;

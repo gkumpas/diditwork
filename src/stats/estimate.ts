@@ -1,6 +1,6 @@
 import type { ChangeSpec, DailyData } from '../types';
 import { buildDesign, designOptionsFor, type Design } from './design';
-import { ols, RankError, type OlsFit } from './linalg';
+import { ols, RankError, TooFewRowsError, type OlsFit } from './linalg';
 import { tQuantile } from './tdist';
 
 export interface Estimate {
@@ -30,10 +30,12 @@ export const DAILY_LAGS = 7;
  * runs narrow in short samples (a nominal 90% range covered about 84% to 87% in
  * simulation), and the range must not overstate how sure the answer is.
  * A rank-deficient column other than the change column is dropped and the fit
- * repeated; a rank-deficient change column throws the RankError.
+ * repeated; a rank-deficient change column throws the RankError. A fit with
+ * no residual degrees of freedom (rows <= columns) throws TooFewRowsError.
  */
 export function estimateFromDesign(d: Design, maxLags: number): Estimate {
   const { fit, design: cur } = fitDroppingRedundant(d);
+  if (fit.df < 1) throw new TooFewRowsError(cur.X.length, cur.cols.length);
 
   const c = cur.changeCol;
   const beta = fit.beta[c];

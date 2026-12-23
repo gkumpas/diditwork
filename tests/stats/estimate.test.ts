@@ -3,7 +3,7 @@ import type { ChangeSpec, DailyData, DayRow, ISODate } from '../../src/types';
 import { addDays, weekday } from '../../src/data/parseDate';
 import * as design from '../../src/stats/design';
 import { estimateChange, estimateFromDesign } from '../../src/stats/estimate';
-import { neweyWestCov, RankError } from '../../src/stats/linalg';
+import { neweyWestCov, RankError, TooFewRowsError } from '../../src/stats/linalg';
 import { tQuantile } from '../../src/stats/tdist';
 import { placeboShare } from '../../src/stats/placebo';
 
@@ -245,4 +245,19 @@ describe('placeboShare', () => {
     // Mother's Day (Sunday 2024-05-12) is also skipped: its holiday flag makes that fake window unidentified.
     expect(res.nWindows).toBe(sundays - 1);
   });
+});
+
+test('a design with no residual degrees of freedom throws TooFewRowsError, not a t-quantile error', () => {
+  const d = {
+    X: [[1, 0, 0], [1, 1, 0], [1, 0, 1]],
+    y: [1, 2, 3],
+    dates: ['2024-01-01', '2024-01-02', '2024-01-03'],
+    cols: [
+      { name: 'intercept', component: 'intercept' as const },
+      { name: 'trend', component: 'trend' as const },
+      { name: 'change', component: 'change' as const },
+    ],
+    changeCol: 2,
+  };
+  expect(() => estimateFromDesign(d, 7)).toThrow(TooFewRowsError);
 });

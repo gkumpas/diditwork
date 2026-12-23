@@ -2,7 +2,7 @@ import type { ChangeSpec, DailyData } from '../types';
 import { addDays, daysBetween, weekday } from '../data/parseDate';
 import { buildDesign, designOptionsFor } from './design';
 import { DAILY_LAGS, estimateFromDesign } from './estimate';
-import { RankError } from './linalg';
+import { RankError, TooFewRowsError } from './linalg';
 
 const MAX_WINDOWS = 400;
 const MIN_WINDOWS = 20;
@@ -44,7 +44,7 @@ export function placeboShare(
     try {
       t = estimateFromDesign(buildDesign(pre, fake, change.otherEvents, opts, true), DAILY_LAGS).t;
     } catch (e) {
-      if (e instanceof RankError) continue; // fake change column not identified in this window
+      if (e instanceof RankError || e instanceof TooFewRowsError) continue; // not identified in this window
       throw e;
     }
     nWindows++;

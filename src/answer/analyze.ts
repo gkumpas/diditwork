@@ -4,7 +4,7 @@ import { placeboShare } from '../stats/placebo';
 import { estimateWeekly } from '../stats/weekly';
 import { calendarWarnings, refusal, seasonallyCapped, warnings, type Refusal, type Warning } from '../stats/checks';
 import { decompose, type Breakdown } from '../stats/decompose';
-import { RankError } from '../stats/linalg';
+import { RankError, TooFewRowsError } from '../stats/linalg';
 import { headline, label, type HeadlineKey } from './verdict';
 
 /** An Estimate as it travels in an Answer: fit and design are stripped before it leaves the worker. */
@@ -110,7 +110,7 @@ function excludesZero(e: Pick<Estimate, 'lo90Pct' | 'hi90Pct'>): boolean {
 /**
  * Run an estimate, turning "the change cannot be told apart from the rest of
  * the model" (a RankError on the change column, or no residual degrees of
- * freedom) into the cannotSeparate refusal.
+ * freedom: TooFewRowsError) into the cannotSeparate refusal.
  */
 function separable<T extends Estimate | Refusal>(run: () => T): T | Refusal {
   const cannot: Refusal = { reason: 'cannotSeparate', have: 0, need: 0 };
@@ -118,17 +118,15 @@ function separable<T extends Estimate | Refusal>(run: () => T): T | Refusal {
   try {
     e = run();
   } catch (err) {
-    if (err instanceof RankError) return cannot;
+    if (err instanceof RankError || err instanceof TooFewRowsError) return cannot;
     throw err;
   }
-  if (!('reason' in e) && e.df < 1) return cannot;
   return e;
 }
 
 function tryEstimate(run: () => Estimate): Estimate | undefined {
   try {
-    const e = run();
-    return e.df >= 1 ? e : undefined;
+    return run();
   } catch {
     return undefined;
   }

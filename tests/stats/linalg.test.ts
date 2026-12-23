@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import fixture from '../fixtures/ols_nw.json';
-import { neweyWestCov, ols, RankError } from '../../src/stats/linalg';
+import { neweyWestCov, ols, RankError, TooFewRowsError } from '../../src/stats/linalg';
 import { tQuantile } from '../../src/stats/tdist';
 
 interface Dataset {
@@ -62,6 +62,10 @@ describe('rank deficiency', () => {
     const d = datasets[0];
     const X = d.X.map((row) => [row[0], 0, row[1], row[2]]);
     expect(() => ols(X, d.y)).toThrow(RankError);
+  });
+
+  test('fewer rows than columns throws TooFewRowsError', () => {
+    expect(() => ols([[1, 0, 2], [1, 1, 3]], [1, 2])).toThrow(TooFewRowsError);
   });
 });
 

@@ -18,6 +18,14 @@ export class RankError extends Error {
   }
 }
 
+/** Thrown when the fit has no residual degrees of freedom: fewer rows than columns, or exactly as many. */
+export class TooFewRowsError extends Error {
+  constructor(public rows: number, public columns: number) {
+    super(`Need more rows (${rows}) than columns (${columns})`);
+    this.name = 'TooFewRowsError';
+  }
+}
+
 const RANK_TOL = 1e-10;
 
 /**
@@ -28,7 +36,8 @@ export function ols(X: number[][], y: number[]): OlsFit {
   const n = X.length;
   const k = n > 0 ? X[0].length : 0;
   if (y.length !== n) throw new Error(`X has ${n} rows but y has ${y.length}`);
-  if (k === 0 || n < k) throw new Error(`Need at least as many rows (${n}) as columns (${k})`);
+  if (k === 0) throw new Error('X has no columns');
+  if (n < k) throw new TooFewRowsError(n, k);
 
   // Column-major working copy; it becomes R (upper part) as we go.
   const A: Float64Array[] = [];
